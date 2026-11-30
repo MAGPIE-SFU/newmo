@@ -5,6 +5,7 @@ INV_ADULTS_PATH <- "raw_data/Invasiveness/nick-inv-sts-adults.xlsx"
 
 
 NON_TYPEABLE <- c("untypable", "Swiss_NT")
+FIRST_MODEL_YEAR <- 2009 # calendar year of model year 1 (= first fitted data year)
 
 
 # Renames: the isolate IS this serotype from here on (applied in clean_metadata)
@@ -97,7 +98,7 @@ LANDSCAPE_SEED <- 1337
 
 # Fit figures used to be run_and_plot.R
 FIG_SETTINGS <- list(
-  vax_start = 2010,
+  vax_start = FIRST_MODEL_YEAR,
   prevax_years = 2000:2009,
   n_groups = 20,
   n_serotypes = 18,
@@ -108,7 +109,7 @@ FIG_SETTINGS <- list(
 SENS_N_GROUPS <- 16 # number of groups to plot
 SENS_QTILE <- 0.95 # summary quantile for the ribbons
 SENS_N_SIMS <- 100 # parameter draws per loss function
-SENS_START_YEAR <- 2008 # year prior to start of model evaluation
+SENS_START_YEAR <- FIRST_MODEL_YEAR - 1 # year prior to start of model evaluation
 SENS_BEST_LOSS <- "SSE" # loss of the chosen optimal fit, for the last plot
 SENS_N_CORES <- 3 # > 1 uses mclapply (Linux/macOS only)
 SENS_SD_PARS <- data.frame(
@@ -122,7 +123,7 @@ SENS_SD_PARS <- data.frame(
 # Projected IPD
 IPD_N_REPS <- 1000
 IPD_N_CARRIAGE <- 100000
-FIRST_SIM_CALENDAR_YEAR <- 2011 # corresponds to year.1 in the simulation
+FIRST_SIM_CALENDAR_YEAR <- FIRST_MODEL_YEAR # corresponds to year.1 in the simulation
 # IPD Plot
 IPD_DOT_TOP_N <- 20 # number of serotypes in the IPD dot plot
 VACCINE_COLOURS <- c(
@@ -153,3 +154,20 @@ HEATMAP_METHOD_LABELS <- c(
   ipdfrac = "todo: ipdfrac",
   mostinvasive = "todo: mostinvasive"
 )
+
+tables_dir <- file.path(results_dir, "tables")
+
+TABLE_VD_N_TOP <- 10 # best exhaustive vaccines in the vaccine design table
+
+FIT_TABLE_COLS <- c(
+  "Loss function",
+  "Seed",
+  "Optimizer",
+  "Round",
+  "$v_1$",
+  "$\\sigma$",
+  "$p$",
+  "Loss",
+  "Score"
+)
+FIT_TABLE_ALIGN <- "lllrrrrrr"

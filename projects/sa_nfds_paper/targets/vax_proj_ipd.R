@@ -28,8 +28,8 @@ targets_vax_proj_ipd <- list(
       meta_clean = meta_clean,
       non_typeable = NON_TYPEABLE,
       years = 5L,
-      n_reps = 1000L,
-      n_carriage = 100000,
+      n_reps = IPD_N_REPS,
+      n_carriage = IPD_N_CARRIAGE,
       seed = 1L
     ),
     pattern = map(selected_vaccines),

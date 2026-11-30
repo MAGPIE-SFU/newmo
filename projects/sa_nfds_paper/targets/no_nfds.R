@@ -10,6 +10,15 @@
 
 NO_NFDS_N_GRID <- 200 # log-spaced v1 values scanned before refining
 
+# Fit figures used to be run_and_plot.R
+NO_NFDS_FIG_SETTINGS <- list(
+  vax_start = FIRST_MODEL_YEAR,
+  prevax_years = 2000:2009,
+  n_groups = 84, # include all groups in this supplementary figure
+  n_serotypes = 18,
+  vaccine = nfdsmodelling::VACCINE_TYPES[["PCV13"]]
+)
+
 fit_no_nfds <- function(
   samodel,
   xt,
@@ -129,9 +138,14 @@ targets_no_nfds <- list(
         samodel,
         xt_grouped_uncertainty,
         "Fits with and without NFDS (sigma = 0)",
-        FIG_SETTINGS
+        NO_NFDS_FIG_SETTINGS
       ),
-      file.path(results_dir, "paper_plots", "supplement", "fit_figures_no_nfds.pdf"),
+      file.path(
+        results_dir,
+        "paper_plots",
+        "supplement",
+        "fit_figures_no_nfds.pdf"
+      ),
       width = 14,
       height = 10
     ),

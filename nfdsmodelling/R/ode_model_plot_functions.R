@@ -127,7 +127,7 @@ stack_sims <- function(sims, samodel, vax_start) {
 #' @importFrom ggplot2 ggplot facet_wrap ggtitle
 #' @export
 vt_nvt_plot <- function(
-  vax_start = 2010,
+  vax_start = 2009,
   prevax_years = 2000:2009,
   samodel,
   xt,
@@ -169,7 +169,7 @@ vt_nvt_plot <- function(
 #' @importFrom ggplot2 ggplot geom_errorbar aes ggtitle
 #' @export
 top_group_plot <- function(
-  vax_start = 2010,
+  vax_start = 2009,
   prevax_years = 2000:2009,
   n_groups = 12,
   samodel,
@@ -260,7 +260,7 @@ top_group_plot <- function(
 #' @importFrom ggplot2 ggplot ggtitle
 #' @export
 top_sero_plot <- function(
-  vax_start = 2010,
+  vax_start = 2009,
   prevax_years = 2000:2009,
   n_serotypes = 12,
   samodel,

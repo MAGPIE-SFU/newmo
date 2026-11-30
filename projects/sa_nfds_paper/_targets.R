@@ -17,6 +17,6 @@ c(
   targets_sensitivity,
   targets_vaccine_design,
   targets_vax_proj_ipd,
-  # Supplementary
+  targets_tex_tables,
   targets_no_nfds
 )
