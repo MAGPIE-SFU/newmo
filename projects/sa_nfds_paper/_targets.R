@@ -18,5 +18,6 @@ c(
   targets_vaccine_design,
   targets_vax_proj_ipd,
   targets_tex_tables,
-  targets_no_nfds
+  targets_no_nfds,
+  targets_sd_floor
 )
