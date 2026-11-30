@@ -1,3 +1,6 @@
+tables_dir <- file.path(results_dir, "tables")
+tables_misc_dir <- file.path(results_dir, "plots", "tables_misc")
+
 targets_tex_tables <- list(
   # ---- Fitting ----------------------------------------------------------------
 
@@ -77,7 +80,7 @@ targets_tex_tables <- list(
     table_data_overview_tex,
     write_latex_table(
       table_data_overview(meta_clean),
-      file.path(tables_dir, "data_overview.tex"),
+      file.path(tables_misc_dir, "data_overview.tex"),
       caption = "Isolates by sample type and age group (children: younger than 6 years).",
       label = "data-overview",
       col_names = c(
@@ -96,7 +99,7 @@ targets_tex_tables <- list(
     table_groups_tex,
     write_latex_table(
       table_groups(group_lookup),
-      file.path(tables_dir, "groups.tex"),
+      file.path(tables_misc_dir, "groups.tex"),
       caption = paste0(
         "Model groups (ST-SC) by vaccine type. NVT serotypes rare before ",
         "vaccination are pooled into one group, rare\\_NVT (",
@@ -121,7 +124,7 @@ targets_tex_tables <- list(
     table_invasiveness_sources_tex,
     write_latex_table(
       table_invasiveness_sources(invasiveness_lookup),
-      file.path(tables_dir, "invasiveness_sources.tex"),
+      file.path(tables_misc_dir, "invasiveness_sources.tex"),
       caption = paste(
         "Source of the invasiveness estimate for each serotype in the data,",
         "for children and adults."
@@ -145,7 +148,7 @@ targets_tex_tables <- list(
         n_top = TABLE_VD_N_TOP,
         method_labels = HEATMAP_METHOD_LABELS
       ),
-      file.path(tables_dir, "vaccine_design.tex"),
+      file.path(tables_misc_dir, "vaccine_design.tex"),
       caption = paste0(
         "Licensed and invented vaccines, ordered by predicted IPD ",
         "(per 100,000 carriage events). Rank: position among all ",
@@ -162,7 +165,7 @@ targets_tex_tables <- list(
     table_projected_ipd_tex,
     write_latex_table(
       table_projected_ipd(vaccine_ipd_yearly),
-      file.path(tables_dir, "projected_ipd.tex"),
+      file.path(tables_misc_dir, "projected_ipd.tex"),
       caption = paste(
         "Projected IPD per 100,000 carriage events for each vaccine,",
         "with 95\\% intervals from the uncertainty in invasiveness."

@@ -155,8 +155,6 @@ HEATMAP_METHOD_LABELS <- c(
   mostinvasive = "todo: mostinvasive"
 )
 
-tables_dir <- file.path(results_dir, "tables")
-
 TABLE_VD_N_TOP <- 10 # best exhaustive vaccines in the vaccine design table
 
 FIT_TABLE_COLS <- c(
