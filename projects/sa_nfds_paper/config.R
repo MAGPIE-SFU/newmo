@@ -86,11 +86,13 @@ FIT_PARALLEL <- TRUE # parallelise the start screen
 FIT_N_WORKERS <- parallelly::availableCores(
   omit = if (nzchar(Sys.getenv("SLURM_JOB_ID"))) 0 else 1
 )
-# This floor is to avoiod weighting small (rare) groups insanely high
+# This floor is to avoid weighting small (rare) groups insanely high
 FIT_SD_FLOOR <- 0.004 # minimum frac_sd for the fit weights (median of frac_sd)
 
 # Fit diagnostics
-DIAG_N_CORES <- 1 # > 1 uses parallel::mclapply (Linux/macOS only)
+DIAG_N_CORES <- parallelly::availableCores(
+  omit = if (nzchar(Sys.getenv("SLURM_JOB_ID"))) 0 else 1
+)
 PROFILE_DECADES <- 1.5 # log-scale parameters: +/- this many decades around the fit
 PROFILE_N_GRID <- 50 # grid points per parameter
 PROFILE_YMAX <- 10 # cap on the loss ratio

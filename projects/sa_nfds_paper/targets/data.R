@@ -145,5 +145,20 @@ targets_data <- list(
       file.path(results_dir, "computed_data", "samodel.rds")
     ),
     format = "file"
+  ),
+  tar_target(
+    locus_stability_pdf,
+    save_plot_output(
+      plot_locus_stability(locus_by_year),
+      file.path(
+        results_dir,
+        "paper_plots",
+        "supplement",
+        "locus_frequency_stability.pdf"
+      ),
+      width = 12,
+      height = 10
+    ),
+    format = "file"
   )
 )

@@ -126,3 +126,36 @@ best_fit_groups_plot <- function(
   ) +
     ggplot2::labs(title = NULL, subtitle = NULL, caption = NULL)
 }
+
+# Locus frequency in each year against a reference year (default 2000)
+plot_locus_stability <- function(
+  locus_by_year,
+  ref_year = 2000,
+  in_model_only = FALSE
+) {
+  d <- locus_by_year
+  if (in_model_only) {
+    d <- dplyr::filter(d, in_model)
+  }
+  ref_col <- paste0("t", ref_year)
+
+  d |>
+    dplyr::select(locus, dplyr::matches("^t[0-9]{4}$")) |>
+    dplyr::mutate(ref = .data[[ref_col]]) |>
+    tidyr::pivot_longer(
+      dplyr::matches("^t[0-9]{4}$"),
+      names_to = "year",
+      names_prefix = "t",
+      values_to = "freq"
+    ) |>
+    dplyr::filter(year != as.character(ref_year)) |>
+    ggplot2::ggplot(ggplot2::aes(ref, freq)) +
+    ggplot2::geom_point(alpha = 0.5, size = 0.8, colour = "blue") +
+    ggplot2::geom_abline(slope = 1, intercept = 0, linetype = 2) +
+    ggplot2::facet_wrap(~year) +
+    ggplot2::theme_bw() +
+    ggplot2::labs(
+      x = paste("Locus frequency in", ref_year),
+      y = "Locus frequency in year T"
+    )
+}

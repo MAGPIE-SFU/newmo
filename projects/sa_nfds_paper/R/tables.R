@@ -25,9 +25,9 @@ tex_num <- function(x) {
 }
 
 OPTIMIZER_LABELS <- c(
-  nmkb = "Nelder--Mead",
+  nmkb = "Nelder-Mead",
   lbfgsb = "L-BFGS-B",
-  hjkb = "Hooke--Jeeves"
+  hjkb = "Hooke-Jeeves"
 )
 opt_label <- function(m) dplyr::coalesce(unname(OPTIMIZER_LABELS[m]), m)
 round_of <- function(start_id) {
@@ -103,7 +103,7 @@ write_fit_bounds_table <- function(out_file) {
     "\\begin{table}[htbp]",
     "\t\\centering",
     "\t\\caption{Fitting bounds used by the optimizers and ranges used for",
-    "\t\tsampling starting points (Algorithm~\\ref{alg:lhs}). Parameters are",
+    "\t\tsampling starting points. Parameters are",
     "\t\tdefined in Table~\\ref{tab:parameters}. All other parameters are",
     sprintf(
       "\t\tfixed: $v_2 = v_1$, $w_{\\text{high}} = %s$, $w_{\\text{low}} = %s$,",
