@@ -258,7 +258,9 @@ top_group_plot <- function(
           skip + length(top_groups)
         )
       }
-    )
+    ) +
+    scale_x_continuous(breaks = seq(2000, 2014, by = 2)) +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
 }
 
 #' Plot the most common serotypes, model and data together
