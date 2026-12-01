@@ -100,7 +100,7 @@ LANDSCAPE_SEED <- 1337
 FIG_SETTINGS <- list(
   vax_start = FIRST_MODEL_YEAR,
   prevax_years = 2000:2009,
-  n_groups = 20,
+  n_groups = 36,
   n_serotypes = 18,
   vaccine = nfdsmodelling::VACCINE_TYPES[["PCV13"]]
 )
@@ -125,7 +125,7 @@ IPD_N_REPS <- 1000
 IPD_N_CARRIAGE <- 100000
 FIRST_SIM_CALENDAR_YEAR <- FIRST_MODEL_YEAR # corresponds to year.1 in the simulation
 # IPD Plot
-IPD_DOT_TOP_N <- 20 # number of serotypes in the IPD dot plot
+IPD_DOT_TOP_N <- FIG_SETTINGS$n_groups # number of serotypes in the IPD dot plot
 VACCINE_COLOURS <- c(
   "PCV13" = "#A94C22",
   "Greedy" = "#4292C6",
