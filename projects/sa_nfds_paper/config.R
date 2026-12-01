@@ -77,13 +77,15 @@ FIT_SEEDS <- c(42, 4224, 1337, 69)
 FIT_USE_SWITCH <- TRUE
 FIT_USE_LOG <- TRUE
 FIT_CHAIN_METHODS <- c("nmkb", "lbfgsb", "hjkb")
-FIT_N_ROUNDS <- 3
+FIT_N_ROUNDS <- 9
 FIT_START_FROM <- "screen"
-FIT_N_SCREEN <- 5000
+FIT_N_SCREEN <- 20000
 FIT_MAXFEVAL <- 20000
 FIT_REL_TOL <- NULL # 1e-6
 FIT_PARALLEL <- TRUE # parallelise the start screen
-FIT_N_WORKERS <- max(1, parallelly::availableCores() - 1)
+FIT_N_WORKERS <- parallelly::availableCores(
+  omit = if (nzchar(Sys.getenv("SLURM_JOB_ID"))) 0 else 1
+)
 # This floor is to avoiod weighting small (rare) groups insanely high
 FIT_SD_FLOOR <- 0.004 # minimum frac_sd for the fit weights (median of frac_sd)
 
@@ -93,7 +95,7 @@ PROFILE_DECADES <- 1.5 # log-scale parameters: +/- this many decades around the 
 PROFILE_N_GRID <- 50 # grid points per parameter
 PROFILE_YMAX <- 10 # cap on the loss ratio
 PROFILE_RELATIVE_TO <- "best_seed" # or "own"
-LANDSCAPE_N_SCREEN <- 1000 # random starts (the default start is added too)
+LANDSCAPE_N_SCREEN <- 20000 # random starts (the default start is added too)
 LANDSCAPE_SEED <- 1337
 
 # Fit figures used to be run_and_plot.R
@@ -111,7 +113,9 @@ SENS_QTILE <- 0.95 # summary quantile for the ribbons
 SENS_N_SIMS <- 100 # parameter draws per loss function
 SENS_START_YEAR <- FIRST_MODEL_YEAR - 1 # year prior to start of model evaluation
 SENS_BEST_LOSS <- "SSE" # loss of the chosen optimal fit, for the last plot
-SENS_N_CORES <- 3 # > 1 uses mclapply (Linux/macOS only)
+SENS_N_CORES <- parallelly::availableCores(
+  omit = if (nzchar(Sys.getenv("SLURM_JOB_ID"))) 0 else 1
+)
 SENS_SD_PARS <- data.frame(
   par = c("logv1", "logsigma", "portion"),
   SD = c(0.1, 0.25, 0.01),
@@ -140,7 +144,9 @@ VD_N_EXTRA <- 5 # top NVT serotypes (by IPD contribution, and by invasiveness) a
 VD_SCORE_YEARS <- 6:10 # simulation years to average the IPD over
 # The exhaustive search takes quite a long time so using multiple cores is recommendend
 # Single core runtime probably 1-4 hours for 13 valency, likely 6-20 hours for 15 valency
-VD_N_CORES <- parallel::detectCores() - 1 # > 1 uses mclapply (Linux/macOS only)
+VD_N_CORES <- parallelly::availableCores(
+  omit = if (nzchar(Sys.getenv("SLURM_JOB_ID"))) 0 else 1
+)
 VD_RANK_N_TOP <- 100 # best exhaustive vaccines shown individually
 VD_RANK_N_SAMPLE <- 1000 # evenly spaced ranks from the rest
 VD_RANK_VALENCIES <- NULL # e.g. 15 to rank only 15-valent vaccines; NULL = all
