@@ -1,3 +1,8 @@
+*.sif
+*.tar
+*.tar.gz
+sl_logs/
+
 .vscode/
 **/.DS_Store
 .idea/

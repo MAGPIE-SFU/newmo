@@ -38,3 +38,42 @@ See the [pipeline diagram](pipeline.md) for how the targets fit together.
 
 After adding or removing targets, regenerate it with
 `Rscript projects/sa_nfds_paper/update_pipeline_diagram.R`.
+
+
+## Running on the cluster (Apptainer)
+
+Apptainer doesn't run on macOS, so the Docker image is exported as a tarball and the Apptainer image (`.sif`) is built on the cluster.
+
+### Build and export the Docker image (Mac)
+
+Build the docker container for the cluster's architecture:
+
+```bash
+docker buildx build --platform linux/amd64 -t sa_nfds_paper:latest --load .
+docker save sa_nfds_paper:latest | gzip > sa_nfds_paper.tar.gz
+```
+
+Transfer `sa_nfds_paper.tar.gz` to the cluster (e.g. via Globus).
+
+### Build the Apptainer image (cluster)
+
+To build the apptainer `sif` file you can do so while in an interactive session:
+
+```bash
+salloc --time=1:00:00 --mem=8G --cpus-per-task=2
+module load apptainer
+export APPTAINER_CACHEDIR=$SLURM_TMPDIR/cache
+export APPTAINER_TMPDIR=$SLURM_TMPDIR/tmp
+mkdir -p $APPTAINER_CACHEDIR $APPTAINER_TMPDIR
+gunzip -c sa_nfds_paper.tar.gz > $SLURM_TMPDIR/img.tar
+apptainer build --force sa_nfds_paper.sif docker-archive://$SLURM_TMPDIR/img.tar
+```
+Type `exit` when done to release the compute node and end the interactive session.
+
+### Submit the workflow
+
+From the root directory i.e. `../../` submit the `run_fir.slurm` file:
+
+```bash
+sbatch projects/sa_nfds_paper/run_fir.slurm
+```
