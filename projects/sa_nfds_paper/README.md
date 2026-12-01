@@ -25,6 +25,14 @@ Sys.setenv(TAR_PROJECT = "sa_nfds_paper")
 targets::tar_make()
 ```
 
+### Create only missing results
+
+With the following command you can create only missing outputs from the workflow, it will use cached information that might be out of date so use with care!
+
+```bash
+docker compose run --rm sa_nfds_paper Rscript projects/sa_nfds_paper/scratch/make_missing_targets_only.R
+```
+
 ## Outputs
 
 - `results/paper_plots/`: Contains all plots that are in the main paper
