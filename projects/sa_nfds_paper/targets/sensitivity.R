@@ -106,31 +106,51 @@ targets_sensitivity <- list(
   tar_target(
     sensitivity_best_groups_pdf,
     save_plot_output(
-      add_sensitivity_ribbon(
-        top_group_plot(
-          FIG_SETTINGS$vax_start,
-          FIG_SETTINGS$prevax_years,
-          FIG_SETTINGS$n_groups,
-          samodel,
-          xt_grouped_uncertainty,
-          setNames(sim_overall_best, "Overall best"),
-          drop_vt = FALSE,
-          vaccine = FIG_SETTINGS$vaccine
-        ),
+      best_fit_groups_plot(
+        samodel,
+        xt_grouped_uncertainty,
+        setNames(sim_overall_best, "Overall best"),
         sensitivity,
         fit_selection$overall_best$key,
-        vax_start = FIG_SETTINGS$vax_start,
-        qtile = SENS_QTILE
-      ) +
-        ggplot2::labs(
-          title = NULL,
-          subtitle = NULL,
-          caption = NULL
-        ),
+        FIG_SETTINGS,
+        SENS_QTILE
+      ),
       file.path(results_dir, "paper_plots", "figure-2.pdf"),
       width = 14,
       height = 10
     ),
+    format = "file"
+  ),
+  tar_target(
+    fig_overall_best_remaining_pdf,
+    {
+      n_rest <- dplyr::n_distinct(xt_grouped_uncertainty$group) -
+        FIG_SETTINGS$n_groups
+      # facet_wrap lays out n panels in ceiling(sqrt(n)) columns; keep the panel size of figure 2
+      n_cols <- ceiling(sqrt(n_rest))
+      n_rows <- ceiling(n_rest / n_cols)
+      save_plot_output(
+        best_fit_groups_plot(
+          samodel,
+          xt_grouped_uncertainty,
+          setNames(sim_overall_best, "Overall best"),
+          sensitivity,
+          fit_selection$overall_best$key,
+          FIG_SETTINGS,
+          SENS_QTILE,
+          n_groups = n_rest,
+          skip = FIG_SETTINGS$n_groups
+        ),
+        file.path(
+          results_dir,
+          "paper_plots",
+          "supplement",
+          "figure-2_remaining.pdf"
+        ),
+        width = 2.8 * n_cols,
+        height = 2.5 * n_rows
+      )
+    },
     format = "file"
   ),
   tar_target(

@@ -163,6 +163,7 @@ vt_nvt_plot <- function(
 #' @inheritParams vt_nvt_plot
 #' @param n_groups Number of top ST-SC groups to show.
 #' @param drop_vt Drop vaccine-type groups (frequencies are NOT renormalised).
+#' @param skip Number of top-ranked groups to skip (0 = start with the most common)
 #' @return A ggplot.
 #' @importFrom dplyr select distinct filter pull group_by summarise slice_max mutate if_else arrange
 #' @importFrom tibble tibble
@@ -177,7 +178,8 @@ top_group_plot <- function(
   sims,
   drop_vt = TRUE,
   palette = "Dark2",
-  vaccine
+  vaccine,
+  skip = 0
 ) {
   sim_long <- stack_sims(sims, samodel, vax_start)
   data_long <- xt |> select(group, year, frac, frac_sd)
@@ -199,7 +201,8 @@ top_group_plot <- function(
   top_groups <- data_long |>
     group_by(group) |>
     summarise(m = mean(frac)) |>
-    slice_max(m, n = n_groups) |>
+    arrange(desc(m)) |>
+    slice(skip + seq_len(n_groups)) |>
     pull(group)
 
   # facet order + strip text colour: VT = red, NVT = blue
@@ -244,7 +247,18 @@ top_group_plot <- function(
         text_x = ggh4x::elem_list_text(colour = strip_cols)
       )
     ) +
-    ggtitle(paste("The", n_groups, "most common ST-SC groups"))
+    ggtitle(
+      if (skip == 0) {
+        paste("The", n_groups, "most common ST-SC groups")
+      } else {
+        paste0(
+          "ST-SC groups ranked ",
+          skip + 1,
+          " to ",
+          skip + length(top_groups)
+        )
+      }
+    )
 }
 
 #' Plot the most common serotypes, model and data together

@@ -93,3 +93,36 @@ save_plots_pdf <- function(plots, out_file, width, height) {
   }
   out_file
 }
+
+# Figure 2 style: groups of the best fit with the sensitivity band, no titles
+best_fit_groups_plot <- function(
+  samodel,
+  xt,
+  sim,
+  sensitivity,
+  key,
+  settings,
+  qtile,
+  n_groups = settings$n_groups,
+  skip = 0
+) {
+  p <- top_group_plot(
+    settings$vax_start,
+    settings$prevax_years,
+    n_groups,
+    samodel,
+    xt,
+    sim,
+    drop_vt = FALSE,
+    vaccine = settings$vaccine,
+    skip = skip
+  )
+  add_sensitivity_ribbon(
+    p,
+    sensitivity,
+    key,
+    vax_start = settings$vax_start,
+    qtile = qtile
+  ) +
+    ggplot2::labs(title = NULL, subtitle = NULL, caption = NULL)
+}

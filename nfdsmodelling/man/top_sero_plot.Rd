@@ -5,7 +5,7 @@
 \title{Plot the most common serotypes, model and data together}
 \usage{
 top_sero_plot(
-  vax_start = 2010,
+  vax_start = 2009,
   prevax_years = 2000:2009,
   n_serotypes = 12,
   samodel,

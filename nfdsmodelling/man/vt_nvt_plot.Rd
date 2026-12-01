@@ -5,7 +5,7 @@
 \title{Plot VT and NVT totals, model and data together}
 \usage{
 vt_nvt_plot(
-  vax_start = 2010,
+  vax_start = 2009,
   prevax_years = 2000:2009,
   samodel,
   xt,

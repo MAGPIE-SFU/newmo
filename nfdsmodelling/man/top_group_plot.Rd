@@ -5,7 +5,7 @@
 \title{Plot the most common ST-SC groups, model and data together}
 \usage{
 top_group_plot(
-  vax_start = 2010,
+  vax_start = 2009,
   prevax_years = 2000:2009,
   n_groups = 12,
   samodel,
@@ -13,7 +13,8 @@ top_group_plot(
   sims,
   drop_vt = TRUE,
   palette = "Dark2",
-  vaccine
+  vaccine,
+  skip = 0
 )
 }
 \arguments{
@@ -34,6 +35,8 @@ top_group_plot(
 \item{palette}{RColorBrewer name or viridis option for the simulations.}
 
 \item{vaccine}{Vaccine serotypes (defines VT vs NVT).}
+
+\item{skip}{Number of top-ranked groups to skip (0 = start with the most common)}
 }
 \value{
 A ggplot.
