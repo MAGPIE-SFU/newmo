@@ -11,7 +11,7 @@ targets_vax_proj_ipd <- list(
     select_best_vaccines(
       readRDS(designed_vaccines_rds),
       target_size = VD_TARGET_SIZE,
-      licensed_vaccines = VACCINE_TYPES["PCV13"]
+      licensed_vaccines = nfdsmodelling::VACCINE_TYPES["PCV13"]
     ),
     iteration = "list"
   ),
@@ -27,10 +27,9 @@ targets_vax_proj_ipd <- list(
       group_lookup = group_lookup,
       meta_clean = meta_clean,
       non_typeable = NON_TYPEABLE,
-      years = 5L,
       n_reps = IPD_N_REPS,
       n_carriage = IPD_N_CARRIAGE,
-      seed = 1L
+      seed = IPD_CARRIAGE_SEED
     ),
     pattern = map(selected_vaccines),
     iteration = "list"

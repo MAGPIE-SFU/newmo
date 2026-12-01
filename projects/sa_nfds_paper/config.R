@@ -131,6 +131,7 @@ IPD_N_REPS <- 1000
 IPD_N_CARRIAGE <- 100000
 FIRST_SIM_CALENDAR_YEAR <- FIRST_MODEL_YEAR # corresponds to year.1 in the simulation
 # IPD Plot
+IPD_CARRIAGE_SEED <- 1337
 IPD_DOT_TOP_N <- FIG_SETTINGS$n_groups # number of serotypes in the IPD dot plot
 VACCINE_COLOURS <- c(
   "PCV13" = "#A94C22",
@@ -145,7 +146,7 @@ VD_TARGET_SIZE <- 13 # valency of the greedy / exhaustive vaccines
 VD_N_EXTRA <- 5 # top NVT serotypes (by IPD contribution, and by invasiveness) added as candidates
 VD_SCORE_YEARS <- 6:10 # simulation years to average the IPD over
 # The exhaustive search takes quite a long time so using multiple cores is recommendend
-# Single core runtime probably 1-4 hours for 13 valency, likely 6-20 hours for 15 valency
+# Single core runtime probably 1-4 hours for 13 valency
 VD_N_CORES <- parallelly::availableCores(
   omit = if (nzchar(Sys.getenv("SLURM_JOB_ID"))) 0 else 1
 )
