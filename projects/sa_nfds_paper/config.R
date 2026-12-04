@@ -37,6 +37,8 @@ CROSS_IMMUNITY <- list(
   "6A" = "6C"
 )
 
+LOCUS_STABILITY_TOP_PLOT <- 0.1
+
 # Carriage reweighting ----------------------------------------------------------
 # sept 22: omega was the weight for carriage compared to IPD; set to 0.27 because that's the
 # fraction of the data that's from carriage. Sept 24: replaced by the Dirichlet prior k below

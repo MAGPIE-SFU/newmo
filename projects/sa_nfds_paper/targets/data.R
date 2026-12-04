@@ -152,7 +152,7 @@ targets_data <- list(
   tar_target(
     locus_stability_pdf,
     save_plot_output(
-      plot_locus_stability(locus_by_year),
+      plot_locus_stability(locus_by_year, top_frac = LOCUS_STABILITY_TOP_PLOT),
       file.path(
         results_dir,
         "paper_plots",

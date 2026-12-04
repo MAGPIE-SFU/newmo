@@ -127,11 +127,14 @@ best_fit_groups_plot <- function(
     ggplot2::labs(title = NULL, subtitle = NULL, caption = NULL)
 }
 
-# Locus frequency in each year against a reference year (default 2000)
+# Locus frequency in each year against a reference year (default 2000).
+# The top_frac most stable loci (lowest logitdiff) are coloured by logitdiff,
+# all others are drawn in light grey.
 plot_locus_stability <- function(
   locus_by_year,
   ref_year = 2000,
-  in_model_only = FALSE
+  in_model_only = FALSE,
+  top_frac = 0.1
 ) {
   d <- locus_by_year
   if (in_model_only) {
@@ -139,8 +142,11 @@ plot_locus_stability <- function(
   }
   ref_col <- paste0("t", ref_year)
 
-  d |>
-    dplyr::select(locus, dplyr::matches("^t[0-9]{4}$")) |>
+  thr <- stats::quantile(d$logitdiff, top_frac, na.rm = TRUE)
+  d <- d |> dplyr::mutate(highlight = !is.na(logitdiff) & logitdiff <= thr)
+
+  long <- d |>
+    dplyr::select(locus, highlight, dplyr::matches("^t[0-9]{4}$")) |>
     dplyr::mutate(ref = .data[[ref_col]]) |>
     tidyr::pivot_longer(
       dplyr::matches("^t[0-9]{4}$"),
@@ -148,14 +154,31 @@ plot_locus_stability <- function(
       names_prefix = "t",
       values_to = "freq"
     ) |>
-    dplyr::filter(year != as.character(ref_year)) |>
-    ggplot2::ggplot(ggplot2::aes(ref, freq)) +
-    ggplot2::geom_point(alpha = 0.5, size = 0.8, colour = "blue") +
+    dplyr::filter(year != as.character(ref_year))
+
+  ggplot2::ggplot(long, ggplot2::aes(ref, freq)) +
+    ggplot2::geom_point(
+      data = ~ dplyr::filter(.x, !highlight),
+      colour = "grey80",
+      alpha = 0.3,
+      size = 0.6
+    ) +
+    ggplot2::geom_point(
+      data = ~ dplyr::filter(.x, highlight),
+      colour = "blue",
+      alpha = 0.8,
+      size = 0.9
+    ) +
     ggplot2::geom_abline(slope = 1, intercept = 0, linetype = 2) +
     ggplot2::facet_wrap(~year) +
     ggplot2::theme_bw() +
     ggplot2::labs(
       x = paste("Locus frequency in", ref_year),
-      y = "Locus frequency in year T"
+      y = "Locus frequency in year T",
+      subtitle = paste0(
+        "Coloured: the ",
+        top_frac * 100,
+        "% most stable loci (lowest logitdiff)"
+      )
     )
 }
