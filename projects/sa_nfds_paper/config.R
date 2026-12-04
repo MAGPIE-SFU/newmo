@@ -172,8 +172,8 @@ HEATMAP_N_EXHAUSTIVE <- 6 # exhaustive vaccines to show, lowest IPD first
 HEATMAP_METHOD_LABELS <- c(
   greedy = "Greedy",
   exhaustive = "Exhaustive",
-  ipdfrac = "todo: ipdfrac",
-  mostinvasive = "todo: mostinvasive"
+  ipdfrac = "Top IPD contributors",
+  mostinvasive = "Most invasive"
 )
 
 TABLE_VD_N_TOP <- 10 # best exhaustive vaccines in the vaccine design table
@@ -190,6 +190,17 @@ FIT_TABLE_COLS <- c(
   "Score"
 )
 FIT_TABLE_ALIGN <- "lllrrrrrr"
+
+
+NO_NFDS_N_GRID <- 200 # log-spaced v1 values scanned before refining
+
+NO_NFDS_FIG_SETTINGS <- list(
+  vax_start = FIRST_MODEL_YEAR,
+  prevax_years = 2000:2009,
+  n_groups = 84, # include all groups in this supplementary figure
+  n_serotypes = 64,
+  vaccine = nfdsmodelling::VACCINE_TYPES[["PCV13"]]
+)
 
 
 # THIS HAS TO STAY AT THE END OF THE FILE

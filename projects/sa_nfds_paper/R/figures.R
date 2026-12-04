@@ -159,8 +159,8 @@ plot_locus_stability <- function(
   ggplot2::ggplot(long, ggplot2::aes(ref, freq)) +
     ggplot2::geom_point(
       data = ~ dplyr::filter(.x, !highlight),
-      colour = "grey80",
-      alpha = 0.3,
+      colour = "grey50",
+      alpha = 0.5,
       size = 0.6
     ) +
     ggplot2::geom_point(

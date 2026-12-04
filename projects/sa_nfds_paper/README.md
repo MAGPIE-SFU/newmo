@@ -33,7 +33,7 @@ To run the pipeline with debug settings run:
 docker compose run --rm sa_nfds_paper_debug
 ```
 
-This uses debug settings defined at the bottom of the [config.R](config.R#193) file, should finish in about three minutes.
+This uses debug settings defined at the bottom of the [config.R](config.R#207) file, should finish in about three minutes.
 
 ### Create only missing results
 

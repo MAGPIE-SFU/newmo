@@ -242,6 +242,7 @@ top_group_plot <- function(
     ) +
     ggh4x::facet_wrap2(
       ~group,
+      ncol = 6,
       scales = "free_y",
       strip = ggh4x::strip_themed(
         text_x = ggh4x::elem_list_text(colour = strip_cols)

@@ -8,17 +8,6 @@
 #  with a 1D optimizer around the best grid point.
 # ============================================================
 
-NO_NFDS_N_GRID <- 200 # log-spaced v1 values scanned before refining
-
-# Fit figures used to be run_and_plot.R
-NO_NFDS_FIG_SETTINGS <- list(
-  vax_start = FIRST_MODEL_YEAR,
-  prevax_years = 2000:2009,
-  n_groups = 84, # include all groups in this supplementary figure
-  n_serotypes = 18,
-  vaccine = nfdsmodelling::VACCINE_TYPES[["PCV13"]]
-)
-
 fit_no_nfds <- function(
   samodel,
   xt,
@@ -131,19 +120,45 @@ targets_no_nfds <- list(
     no_nfds_simulate(no_nfds_fit, samodel, NYEARS, T_SWITCH, FIT_USE_SWITCH)
   ),
   tar_target(
+    no_nfds_figs,
+    fit_figure_set(
+      c(setNames(sim_overall_best, "With NFDS (overall best)"), sims_no_nfds),
+      samodel,
+      xt_grouped_uncertainty,
+      "Fits with and without NFDS (sigma = 0)",
+      NO_NFDS_FIG_SETTINGS
+    )
+  ),
+
+  # page 1: all groups, sized so each panel stays readable
+  tar_target(
+    fig_no_nfds_groups_pdf,
+    {
+      n <- NO_NFDS_FIG_SETTINGS$n_groups
+      save_plot_output(
+        no_nfds_figs[[1]],
+        file.path(
+          results_dir,
+          "paper_plots",
+          "supplement",
+          "fit_figures_no_nfds_groups.pdf"
+        ),
+        width = 14,
+        height = 30
+      )
+    },
+    format = "file"
+  ),
+
+  # pages 2 and 3: serotypes and VT/NVT
+  tar_target(
     fig_no_nfds_pdf,
     save_plots_pdf(
-      fit_figure_set(
-        c(setNames(sim_overall_best, "With NFDS (overall best)"), sims_no_nfds),
-        samodel,
-        xt_grouped_uncertainty,
-        "Fits with and without NFDS (sigma = 0)",
-        NO_NFDS_FIG_SETTINGS
-      ),
+      no_nfds_figs[-1],
       file.path(
         results_dir,
-        "paper_plots",
-        "supplement",
+        "plots",
+        "no_nfds",
         "fit_figures_no_nfds.pdf"
       ),
       width = 14,
