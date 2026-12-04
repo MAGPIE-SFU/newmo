@@ -103,9 +103,8 @@ targets_vax_proj_ipd <- list(
       vaccine_ipd_dotplot,
       file.path(
         results_dir,
-        "plots",
-        "vax_proj_ipd",
-        "vaccine_ipd_dotplot.pdf"
+        "paper_plots",
+        "figure-4.pdf"
       ),
       width = 12,
       height = 11
@@ -130,8 +129,9 @@ targets_vax_proj_ipd <- list(
       vaccine_total_ipd_plot,
       file.path(
         results_dir,
-        "paper_plots",
-        "figure-4.pdf"
+        "plots",
+        "vax_proj_ipd",
+        "vaccine_total_ipd.pdf"
       ),
       width = 13,
       height = 6
