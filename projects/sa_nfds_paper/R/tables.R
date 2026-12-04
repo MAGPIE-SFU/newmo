@@ -49,12 +49,12 @@ write_latex_table <- function(
   df <- as.data.frame(
     lapply(df, function(x) {
       if (inherits(x, "AsIs")) {
-        return(as.character(unclass(x)))
+        return(unname(as.character(unclass(x))))
       }
       if (is.numeric(x)) {
-        return(fmt_num(x))
+        return(unname(fmt_num(x)))
       }
-      tex_escape(as.character(x))
+      unname(tex_escape(as.character(x)))
     }),
     check.names = FALSE
   )
@@ -65,6 +65,7 @@ write_latex_table <- function(
     booktabs = TRUE,
     escape = FALSE,
     col.names = col_names,
+    row.names = FALSE,
     align = align,
     caption = caption,
     label = label,
