@@ -142,7 +142,15 @@ VACCINE_COLOURS <- c(
 )
 
 # Vaccine design
-VD_CANDIDATE_VACCINES <- c("PCV7", "PCV13", "PCV15", "PCV20", "PCV23") # in priority order
+VD_CANDIDATE_VACCINES <- c(
+  "PCV7",
+  "PCV10_pneumosil",
+  "PCV10_synflorix",
+  "PCV13",
+  "PCV15",
+  "PCV20",
+  "PCV23"
+) # in priority order
 VD_DIRECT_SIZE <- 13 # valency of the ipdfrac / mostinvasive vaccines
 VD_TARGET_SIZE <- 13 # valency of the greedy / exhaustive vaccines
 VD_N_EXTRA <- 5 # top NVT serotypes (by IPD contribution, and by invasiveness) added as candidates
