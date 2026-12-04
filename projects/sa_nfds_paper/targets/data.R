@@ -131,11 +131,14 @@ targets_data <- list(
   ),
   tar_target(
     samodel,
-    build_samodel(
-      gnfds$G,
-      xt_grouped_uncertainty,
-      locus_by_year,
-      x0_years = X0_YEARS
+    c(
+      build_samodel(
+        gnfds$G,
+        xt_grouped_uncertainty,
+        locus_by_year,
+        x0_years = X0_YEARS
+      ),
+      list(cross_immunity = CROSS_IMMUNITY)
     )
   ),
   tar_target(

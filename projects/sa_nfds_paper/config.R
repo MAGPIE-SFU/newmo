@@ -11,7 +11,6 @@ N_CORES <- parallelly::availableCores(
 NON_TYPEABLE <- c("untypable", "Swiss_NT")
 FIRST_MODEL_YEAR <- 2009 # calendar year of model year 1 (= first fitted data year)
 
-
 # Renames: the isolate IS this serotype from here on (applied in clean_metadata)
 SEROTYPE_RENAMES <- c(
   "11C" = "11B", # Nick has 11B only; group 11B/11C under that name
@@ -30,6 +29,12 @@ INVASIVENESS_DONORS <- c(
   "6G" = "6B",
   "24" = "24F",
   "33D" = "33A"
+)
+
+# Cross immunity, if vaccine contains first ST then second ST is also protected
+CROSS_IMMUNITY <- list(
+  "6B" = "6G",
+  "6A" = "6C"
 )
 
 # Carriage reweighting ----------------------------------------------------------

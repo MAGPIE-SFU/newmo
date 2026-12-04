@@ -33,8 +33,18 @@ simulate_nfds <- function(samodel, modelpars, nyears, stepspy = 24) {
   modifiedGT <- t(samodel$G) * w # this is Gw
   modelpars$GtimesModG <- as.matrix(samodel$G) %*% modifiedGT
 
-  rr1 <- modelpars$v1 * (samodel$st %in% modelpars$vaccine1)
-  rr2 <- modelpars$v2 * (samodel$st %in% modelpars$vaccine2)
+  # Function will take cross immunity aspects into account if existant in the input samodel
+  covered <- function(vaccine) {
+    hit <- samodel$st %in% vaccine
+    cross_immunity <- samodel$cross_immunity
+    for (st in intersect(names(cross_immunity), vaccine)) {
+      hit <- hit | samodel$st %in% cross_immunity[[st]]
+    }
+    hit
+  }
+
+  rr1 <- modelpars$v1 * covered(modelpars$vaccine1)
+  rr2 <- modelpars$v2 * covered(modelpars$vaccine2)
 
   # define the differential equation
   diffxt <- function(t, x, modelpars) {
