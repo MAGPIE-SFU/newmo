@@ -71,5 +71,30 @@ targets_fits <- list(
       file.path(fits_dir, "overall_best_fitted_parameters.rds")
     ),
     format = "file"
+  ),
+  tar_target(
+    fig_overall_best_serotypes_pdf,
+    save_plot_output(
+      top_sero_plot(
+        FIG_SETTINGS$vax_start,
+        FIG_SETTINGS$prevax_years,
+        FIG_SETTINGS$n_serotypes,
+        samodel,
+        xt_grouped_uncertainty,
+        setNames(sim_overall_best, "Overall best"),
+        drop_vt = FALSE,
+        vaccine = FIG_SETTINGS$vaccine
+      ) +
+        ggplot2::labs(title = NULL, subtitle = NULL, caption = NULL),
+      file.path(
+        results_dir,
+        "paper_plots",
+        "supplement",
+        "overall_best_fit_serotypes.pdf"
+      ),
+      width = 14,
+      height = 10
+    ),
+    format = "file"
   )
 )

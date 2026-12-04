@@ -113,8 +113,8 @@ FIG_SETTINGS <- list(
   vax_start = FIRST_MODEL_YEAR,
   prevax_years = 2000:2009,
   n_groups = 36,
-  n_serotypes = 18,
-  vaccine = nfdsmodelling::VACCINE_TYPES[["PCV13"]]
+  n_serotypes = 65,
+  vaccine = nfdsmodelling::VACCINE_TYPES[["PCV13"]] # this is used for coloring of the ST-SC group labels
 )
 
 # Sensitivity analysis
