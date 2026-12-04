@@ -22,7 +22,7 @@ design_vaccines(
 )
 }
 \arguments{
-\item{modelpars}{Model parameters for \code{\link[=simulate_nfds]{simulate_nfds()}} (vaccines are set per score).}
+\item{modelpars}{Model parameters for \code{\link[=simulate_nfds]{simulate_nfds()}} (vaccines are set per score) or a named list of them (one per fit); the result then has a fit column.}
 
 \item{samodel}{The model structure.}
 

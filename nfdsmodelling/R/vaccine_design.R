@@ -129,7 +129,7 @@ vaccine_candidate_data <- function(
 #' `candidate_vaccines`, plus the NVT serotypes in the top `n_extra` by IPD
 #' contribution or by child invasiveness, minus `base_vaccine`.
 #'
-#' @param modelpars Model parameters for [simulate_nfds()] (vaccines are set per score).
+#' @param modelpars Model parameters for [simulate_nfds()] (vaccines are set per score) or a named list of them (one per fit); the result then has a fit column.
 #' @param samodel The model structure.
 #' @param xt Grouped x(t), with a serotype column.
 #' @param inv Invasiveness lookup.
@@ -165,164 +165,136 @@ design_vaccines <- function(
   years = 6:10,
   n_cores = 1
 ) {
-  compodat <- vaccine_candidate_data(xt, inv, candidate_vaccines, prevax_years)
+  # one parameter set, or a named list of them (one per fit)
+  single <- "v1" %in% names(modelpars)
+  fits <- if (single) list(fit = modelpars) else modelpars
+  stopifnot(!is.null(names(fits)), !anyDuplicated(names(fits)))
 
-  # removing STs that are to be excluded
+  # IPD of one vaccine under every parameter set
+  score_all <- function(vseros) {
+    vapply(
+      fits,
+      function(mp) {
+        score_vaccine(mp, vseros, samodel, inv, group_lookup, years = years)
+      },
+      numeric(1)
+    )
+  }
+
+  compodat <- vaccine_candidate_data(xt, inv, candidate_vaccines, prevax_years)
   compodat <- compodat %>% filter(!serotype %in% exclude_serotypes)
 
-  # ---- method 1: use just the estimated contribution to the IPD population in our inferred dataset
-
-  # the top contributors to IPD in our inferred pre-vaccine population
+  # ---- method 1: by IPD contribution / invasiveness (same vaccines for every fit)
   top13 <- compodat %>%
     slice_max(ipdfrac, n = direct_size) %>%
     pull(serotype) %>%
-    as.character() # as it happens this does include PCV7
-
-  vax_pre_ipdfrac <- top13 # the vaccine you would choose in method 1.
-
-  # what about the top most invasive strains? (not fraction contribs)?
+    as.character()
   top13car <- compodat %>%
     slice_max(v_child, n = direct_size) %>%
     pull(serotype) %>%
     as.character()
 
-  direct <- tibble(
-    vaccine = compress_vstring(vax_pre_ipdfrac),
-    ipd = score_vaccine(
-      modelpars,
-      vax_pre_ipdfrac,
-      samodel,
-      inv,
-      group_lookup,
-      years = years
-    ),
-    method = "ipdfrac"
-  )
-  direct <- rbind(
-    direct,
+  direct <- bind_rows(
     tibble(
+      fit = names(fits),
+      vaccine = compress_vstring(top13),
+      ipd = score_all(top13),
+      method = "ipdfrac"
+    ),
+    tibble(
+      fit = names(fits),
       vaccine = compress_vstring(top13car),
-      ipd = score_vaccine(
-        modelpars,
-        top13car,
-        samodel,
-        inv,
-        group_lookup,
-        years = years
-      ),
+      ipd = score_all(top13car),
       method = "mostinvasive"
     )
   )
 
-  # ---- candidate set: serotypes in the candidate vaccines, plus the top NVT
-  # serotypes by IPD contribution or by invasiveness
+  # ---- candidates (same for every fit)
   in_vax <- compodat %>% filter(vax != "NVT") %>% pull(serotype)
-
   extra <- compodat %>%
     filter(vax == "NVT") %>%
     filter(rank(-ipdfrac) <= n_extra | rank(-v_child) <= n_extra) %>%
     pull(serotype)
-
-  all_candidates <- union(in_vax, extra)
-  candidates <- setdiff(all_candidates, base_vaccine)
+  candidates <- setdiff(union(in_vax, extra), base_vaccine)
 
   n_add <- target_size - length(base_vaccine)
   message(
     length(candidates),
     " candidates; the exhaustive search scores ",
     format(choose(length(candidates), n_add), big.mark = ","),
-    " vaccines"
+    " vaccines under ",
+    length(fits),
+    " parameter set(s)"
   )
 
-  # ---- method 2: greedy .
-  # explanation: of the candidate serotypes (according to their estimated invasiveness in
-  # children or their IPD contribution or their existence in other PCV vaccines aimed at
-  # children), choose the best one to add to PCV7. Then choose the best one to add to
-  # c(PCV, firstone). Etc until we get to a target_size-valent vaccine.
-
-  current <- base_vaccine
-  remaining <- candidates
-  trace <- tibble(step = integer(), vaccine = character(), ipd = double())
-
-  tmp <- base_vaccine
-  while (length(current) < target_size && length(remaining) > 0) {
-    scores <- vapply(
-      remaining,
-      function(s) {
-        score_vaccine(
-          modelpars,
-          c(current, s),
-          samodel,
-          inv,
-          group_lookup,
-          years = years
-        )
-      },
-      FUN.VALUE = 1
-    )
-
-    best <- remaining[which.min(scores)]
-
-    trace <- add_row(
-      trace,
-      step = length(current) - length(base_vaccine) + 1,
-      vaccine = compress_vstring(c(tmp, best)),
-      ipd = min(scores)
-    )
-    tmp <- c(tmp, best)
-    current <- c(current, best)
-    remaining <- setdiff(remaining, best)
-
-    message(sprintf(
-      "step %d: added %s, IPD %.1f",
-      nrow(trace),
-      best,
-      min(scores)
-    ))
+  # ---- method 2: greedy (its path depends on the parameters, so once per fit; cheap)
+  greedy_one <- function(fit_name) {
+    mp <- fits[[fit_name]]
+    current <- base_vaccine
+    remaining <- candidates
+    trace <- tibble(step = integer(), vaccine = character(), ipd = double())
+    while (length(current) < target_size && length(remaining) > 0) {
+      scores <- vapply(
+        remaining,
+        function(s) {
+          score_vaccine(
+            mp,
+            c(current, s),
+            samodel,
+            inv,
+            group_lookup,
+            years = years
+          )
+        },
+        FUN.VALUE = 1
+      )
+      best <- remaining[which.min(scores)]
+      current <- c(current, best)
+      remaining <- setdiff(remaining, best)
+      trace <- add_row(
+        trace,
+        step = length(current) - length(base_vaccine),
+        vaccine = compress_vstring(current),
+        ipd = min(scores)
+      )
+    }
+    trace %>% mutate(fit = fit_name, method = "greedy")
   }
+  trace <- bind_rows(lapply(names(fits), greedy_one))
 
-  # ---- method 3: exhaustive search
-  # all possible (n candidates choose n_add) combinations of the candidates
-  combos <- combn(candidates, n_add, simplify = FALSE) # combos[[1]] is a character vector of things added to PCV7
-
-  # for each one, add those to PCV7 and compute the score
-  score_combo <- function(s) {
-    score_vaccine(
-      modelpars,
-      c(base_vaccine, s),
-      samodel,
-      inv,
-      group_lookup,
-      years = years
-    )
-  }
+  # ---- method 3: exhaustive, every combination once, scored under every fit
+  combos <- combn(candidates, n_add, simplify = FALSE)
+  score_combo <- function(s) score_all(c(base_vaccine, s))
   scores <- if (n_cores > 1) {
-    unlist(parallel::mclapply(combos, score_combo, mc.cores = n_cores))
+    do.call(rbind, parallel::mclapply(combos, score_combo, mc.cores = n_cores))
   } else {
-    vapply(combos, score_combo, FUN.VALUE = 1)
-  }
-
-  # collect the results
-  exhaustive_results <- tibble(
-    id = seq_along(combos),
-    vaccine = vapply(
-      combos,
-      function(s) paste(c(base_vaccine, s), collapse = ","),
-      FUN.VALUE = character(1)
-    ),
-    ipd = scores
-  ) %>%
-    arrange(ipd)
-
-  # join all the results together
-  trace$method <- "greedy"
-  exhaustive_results$method <- "exhaustive"
-
-  bind_rows(
-    trace %>% select(ipd, vaccine, method),
-    direct %>% select(ipd, vaccine, method),
-    exhaustive_results %>% select(ipd, vaccine, method)
+    do.call(rbind, lapply(combos, score_combo))
+  } # combinations x fits
+  vacc_str <- vapply(
+    combos,
+    function(s) paste(c(base_vaccine, s), collapse = ","),
+    character(1)
   )
+
+  exhaustive <- bind_rows(lapply(names(fits), function(f) {
+    tibble(
+      fit = f,
+      vaccine = vacc_str,
+      ipd = scores[, f],
+      method = "exhaustive"
+    ) %>%
+      arrange(ipd)
+  }))
+
+  out <- bind_rows(
+    trace %>% select(fit, ipd, vaccine, method),
+    direct %>% select(fit, ipd, vaccine, method),
+    exhaustive %>% select(fit, ipd, vaccine, method)
+  )
+  if (single) {
+    out$fit <- NULL
+  }
+  out
 }
 
 #' Invasiveness and IPD contribution of each serotype, by vaccine
