@@ -3,6 +3,10 @@ META_RAW_PATH <- "raw_data/SouthAfrica/metadata.csv"
 INV_CHILDREN_PATH <- "raw_data/Invasiveness/nick-inv-sts-children.xlsx"
 INV_ADULTS_PATH <- "raw_data/Invasiveness/nick-inv-sts-adults.xlsx"
 
+# Selecting number of available cores, if not in slurm use one less than max
+N_CORES <- parallelly::availableCores(
+  omit = if (nzchar(Sys.getenv("SLURM_JOB_ID"))) 0 else 1
+)
 
 NON_TYPEABLE <- c("untypable", "Swiss_NT")
 FIRST_MODEL_YEAR <- 2009 # calendar year of model year 1 (= first fitted data year)
@@ -80,19 +84,15 @@ FIT_CHAIN_METHODS <- c("nmkb", "lbfgsb", "hjkb")
 FIT_N_ROUNDS <- 9
 FIT_START_FROM <- "screen"
 FIT_N_SCREEN <- 20000
-FIT_MAXFEVAL <- 20000
+FIT_MAXFEVAL <- 5000
 FIT_REL_TOL <- NULL # 1e-6
 FIT_PARALLEL <- TRUE # parallelise the start screen
-FIT_N_WORKERS <- parallelly::availableCores(
-  omit = if (nzchar(Sys.getenv("SLURM_JOB_ID"))) 0 else 1
-)
+FIT_N_WORKERS <- N_CORES
 # This floor is to avoid weighting small (rare) groups insanely high
 FIT_SD_FLOOR <- 0.004 # minimum frac_sd for the fit weights (median of frac_sd)
 
 # Fit diagnostics
-DIAG_N_CORES <- parallelly::availableCores(
-  omit = if (nzchar(Sys.getenv("SLURM_JOB_ID"))) 0 else 1
-)
+DIAG_N_CORES <- N_CORES
 PROFILE_DECADES <- 1.5 # log-scale parameters: +/- this many decades around the fit
 PROFILE_N_GRID <- 50 # grid points per parameter
 PROFILE_YMAX <- 10 # cap on the loss ratio
@@ -114,10 +114,7 @@ SENS_N_GROUPS <- 16 # number of groups to plot
 SENS_QTILE <- 0.95 # summary quantile for the ribbons
 SENS_N_SIMS <- 100 # parameter draws per loss function
 SENS_START_YEAR <- FIRST_MODEL_YEAR - 1 # year prior to start of model evaluation
-SENS_BEST_LOSS <- "SSE" # loss of the chosen optimal fit, for the last plot
-SENS_N_CORES <- parallelly::availableCores(
-  omit = if (nzchar(Sys.getenv("SLURM_JOB_ID"))) 0 else 1
-)
+SENS_N_CORES <- N_CORES
 SENS_SD_PARS <- data.frame(
   par = c("logv1", "logsigma", "portion"),
   SD = c(0.1, 0.25, 0.01),
@@ -147,9 +144,7 @@ VD_N_EXTRA <- 5 # top NVT serotypes (by IPD contribution, and by invasiveness) a
 VD_SCORE_YEARS <- 6:10 # simulation years to average the IPD over
 # The exhaustive search takes quite a long time so using multiple cores is recommendend
 # Single core runtime probably 1-4 hours for 13 valency
-VD_N_CORES <- parallelly::availableCores(
-  omit = if (nzchar(Sys.getenv("SLURM_JOB_ID"))) 0 else 1
-)
+VD_N_CORES <- N_CORES
 VD_RANK_N_TOP <- 100 # best exhaustive vaccines shown individually
 VD_RANK_N_SAMPLE <- 1000 # evenly spaced ranks from the rest
 VD_RANK_VALENCIES <- NULL # e.g. 15 to rank only 15-valent vaccines; NULL = all
