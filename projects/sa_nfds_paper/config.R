@@ -154,6 +154,7 @@ VD_CANDIDATE_VACCINES <- c(
 VD_DIRECT_SIZE <- 13 # valency of the ipdfrac / mostinvasive vaccines
 VD_TARGET_SIZE <- 13 # valency of the greedy / exhaustive vaccines
 VD_N_EXTRA <- 5 # top NVT serotypes (by IPD contribution, and by invasiveness) added as candidates
+VD_EXCLUDE_SEROTYPES <- c("6G") # STs never put into an invented vaccine
 VD_SCORE_YEARS <- 6:10 # simulation years to average the IPD over
 # The exhaustive search takes quite a long time so using multiple cores is recommendend
 # Single core runtime probably 1-4 hours for 13 valency

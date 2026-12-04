@@ -19,6 +19,7 @@ targets_vaccine_design <- list(
       direct_size = VD_DIRECT_SIZE,
       target_size = VD_TARGET_SIZE,
       n_extra = VD_N_EXTRA,
+      exclude_serotypes = VD_EXCLUDE_SEROTYPES,
       years = VD_SCORE_YEARS,
       n_cores = VD_N_CORES
     )

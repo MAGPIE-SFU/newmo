@@ -142,6 +142,7 @@ vaccine_candidate_data <- function(
 #' @param target_size Valency of the greedy and exhaustive vaccines.
 #' @param n_extra Number of top NVT serotypes (by IPD contribution, and by
 #'   invasiveness) added to the candidates.
+#' @param exclude_serotypes Serotypes never chosen for an invented vaccine
 #' @param years Simulation years to average the IPD over.
 #' @param n_cores Cores for the exhaustive search (> 1 uses mclapply, Linux/macOS only).
 #' @return One row per vaccine: ipd, vaccine (string), method.
@@ -160,10 +161,14 @@ design_vaccines <- function(
   direct_size = 13,
   target_size = 15,
   n_extra = 5,
+  exclude_serotypes = character(0),
   years = 6:10,
   n_cores = 1
 ) {
   compodat <- vaccine_candidate_data(xt, inv, candidate_vaccines, prevax_years)
+
+  # removing STs that are to be excluded
+  compodat <- compodat %>% filter(!serotype %in% exclude_serotypes)
 
   # ---- method 1: use just the estimated contribution to the IPD population in our inferred dataset
 
@@ -404,13 +409,12 @@ plot_vaccine_candidates <- function(
 #' @seealso [design_vaccines()], [score_vaccine()]
 #' @export
 select_best_vaccines <- function(
-    designed_vaccines,
-    score = "ipd",
-    methods = c("greedy", "exhaustive"),
-    target_size = NULL,
-    licensed_vaccines = NULL
+  designed_vaccines,
+  score = "ipd",
+  methods = c("greedy", "exhaustive"),
+  target_size = NULL,
+  licensed_vaccines = NULL
 ) {
-
   best <- designed_vaccines %>%
     dplyr::filter(
       method %in% methods,

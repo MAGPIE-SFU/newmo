@@ -16,6 +16,7 @@ design_vaccines(
   direct_size = 13,
   target_size = 15,
   n_extra = 5,
+  exclude_serotypes = character(0),
   years = 6:10,
   n_cores = 1
 )
@@ -44,6 +45,8 @@ in priority order (see \code{\link[=vaccine_candidate_data]{vaccine_candidate_da
 
 \item{n_extra}{Number of top NVT serotypes (by IPD contribution, and by
 invasiveness) added to the candidates.}
+
+\item{exclude_serotypes}{Serotypes never chosen for an invented vaccine}
 
 \item{years}{Simulation years to average the IPD over.}
 

@@ -12,7 +12,7 @@ evaluate_vaccine_ipd(
   group_lookup,
   meta_clean,
   non_typeable,
-  years = 5L,
+  years = 6L,
   n_reps = 1000L,
   n_carriage = 1e+05,
   seed = 1L
