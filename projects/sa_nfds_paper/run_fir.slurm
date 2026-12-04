@@ -1,11 +1,11 @@
 #!/bin/bash
-#SBATCH --job-name=sa_nfds_workflow
+#SBATCH --job-name=sa_nfds
 #SBATCH --account=def-ccolijn
-#SBATCH --time=04:00:00
-#SBATCH --mem=16G
-#SBATCH --cpus-per-task=8
-#SBATCH --output=sl_logs/sa_nfds_paper-%j.out
-#SBATCH --error=sl_logs/sa_nfds_paper-%j.err
+#SBATCH --time=12:00:00
+#SBATCH --mem=20G
+#SBATCH --cpus-per-task=12
+#SBATCH --output=sl_logs/sa_nfds-%j.out
+#SBATCH --error=sl_logs/sa_nfds-%j.err
 
 module load apptainer
 

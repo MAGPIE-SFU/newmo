@@ -14,7 +14,9 @@ data/SouthAfrica/*
 plots/predictedIPD
 
 projects/*/results
-projects/*/_targets/
+projects/*/_targets
+projects/*/results_debug
+projects/*/_targets_debug
 
 
 # Created by https://www.toptal.com/developers/gitignore/api/r

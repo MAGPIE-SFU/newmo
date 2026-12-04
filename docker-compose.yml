@@ -6,3 +6,14 @@ services:
     image: sa_nfds_paper
     volumes:
       - .:/repo
+  sa_nfds_paper_debug:
+    build:
+      context: projects/sa_nfds_paper
+      dockerfile: Dockerfile
+    image: sa_nfds_paper
+    volumes:
+      - .:/repo
+    environment:
+      - TAR_PROJECT=sa_nfds_paper_debug
+    # start from scratch every time, so every target is actually exercised
+    command: ["Rscript", "-e", "targets::tar_destroy(ask = FALSE); targets::tar_make()"]

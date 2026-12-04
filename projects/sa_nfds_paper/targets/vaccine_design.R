@@ -117,7 +117,7 @@ targets_vaccine_design <- list(
       VACCINE_TYPES[HEATMAP_VACCINES],
       licensed_vaccine_ipd,
       designed_vaccines,
-      samodel$st,
+      setdiff(samodel$st, VD_EXCLUDE_SEROTYPES), # remove the excluded serotypes from the heatmap
       n_exhaustive = HEATMAP_N_EXHAUSTIVE,
       method_labels = HEATMAP_METHOD_LABELS
     )

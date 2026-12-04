@@ -25,6 +25,16 @@ Sys.setenv(TAR_PROJECT = "sa_nfds_paper")
 targets::tar_make()
 ```
 
+### Debug run of whole pipeline
+
+To run the pipeline with debug settings run:
+
+```bash
+docker compose run --rm sa_nfds_paper_debug
+```
+
+This uses debug settings defined at the bottom of the [config.R](config.R#193) file, should finish in about three minutes.
+
 ### Create only missing results
 
 With the following command you can create only missing outputs from the workflow, it will use cached information that might be out of date so use with care!

@@ -366,11 +366,9 @@ plot_sensitivity_trajectories <- function(
     suppressWarnings(labs(
       x = "Year",
       y = "ST-SC group frequency",
-      colour = "Loss function",
-      fill = "Loss function"
+      colour = "Loss function"
     )) +
     scale_colour_brewer(palette = "Dark2", labels = loss_labeller) +
-    scale_fill_brewer(palette = "Dark2", labels = loss_labeller) +
     clean_theme() +
     theme(legend.position = "bottom")
 }

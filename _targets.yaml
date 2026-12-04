@@ -1,3 +1,6 @@
 sa_nfds_paper:
   script: projects/sa_nfds_paper/_targets.R
   store: projects/sa_nfds_paper/_targets
+sa_nfds_paper_debug:
+  script: projects/sa_nfds_paper/_targets.R
+  store: projects/sa_nfds_paper/_targets_debug

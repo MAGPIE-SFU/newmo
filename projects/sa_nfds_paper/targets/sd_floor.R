@@ -23,7 +23,7 @@ targets_sd_floor <- list(
       samodel,
       seed = SD_FLOOR_SEED,
       n_screen = FIT_N_SCREEN,
-      n_rounds = 3,  # hard coding this to only 3 iterations, the qualitiy of the fit does not have to be perfect
+      n_rounds = SD_FLOOR_N_ROUNDS,
       parallel = FIT_PARALLEL,
       n_workers = FIT_N_WORKERS
     ),

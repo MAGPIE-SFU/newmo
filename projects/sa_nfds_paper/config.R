@@ -86,7 +86,7 @@ FIT_SEEDS <- c(42, 4224, 1337, 69)
 FIT_USE_SWITCH <- TRUE
 FIT_USE_LOG <- TRUE
 FIT_CHAIN_METHODS <- c("nmkb", "lbfgsb", "hjkb")
-FIT_N_ROUNDS <- 9
+FIT_N_ROUNDS <- 3 # Number of cycles through all methods above (setting it to 1 would run all optimizers once not just the first one time)
 FIT_START_FROM <- "screen"
 FIT_N_SCREEN <- 20000
 FIT_MAXFEVAL <- 5000
@@ -95,6 +95,7 @@ FIT_PARALLEL <- TRUE # parallelise the start screen
 FIT_N_WORKERS <- N_CORES
 # This floor is to avoid weighting small (rare) groups insanely high
 FIT_SD_FLOOR <- 0.004 # minimum frac_sd for the fit weights (median of frac_sd)
+SD_FLOOR_N_ROUNDS <- 3 # Total number of rounds, i.e. 3 will run through a list of three optimizers once, not comparable to the above FIT_N_ROUNDS!
 
 # Fit diagnostics
 DIAG_N_CORES <- N_CORES
@@ -164,7 +165,7 @@ VD_RANK_N_SAMPLE <- 1000 # evenly spaced ranks from the rest
 VD_RANK_VALENCIES <- NULL # e.g. 15 to rank only 15-valent vaccines; NULL = all
 
 # Vaccine heatmap
-HEATMAP_VACCINES <- c("PCV7", "PCV13", "PCV15", "PCV20", "PCV23") # licensed, in display order
+HEATMAP_VACCINES <- VD_CANDIDATE_VACCINES
 HEATMAP_N_EXHAUSTIVE <- 6 # exhaustive vaccines to show, lowest IPD first
 HEATMAP_METHOD_LABELS <- c(
   greedy = "Greedy",
@@ -187,3 +188,35 @@ FIT_TABLE_COLS <- c(
   "Score"
 )
 FIT_TABLE_ALIGN <- "lllrrrrrr"
+
+
+# THIS HAS TO STAY AT THE END OF THE FILE
+# ---- Debug mode: quick run of the whole pipeline -----------------------------
+# Active when TAR_PROJECT = "sa_nfds_paper_debug". Separate cache and results folder,
+# so the real results are never touched.
+DEBUG <- Sys.getenv("TAR_PROJECT") == "sa_nfds_paper_debug"
+
+if (DEBUG) {
+  results_dir <- "projects/sa_nfds_paper/results_debug"
+
+  # fitting
+  FIT_SEEDS <- c(42, 69)
+  FIT_N_SCREEN <- 50
+  FIT_CHAIN_METHODS <- c("nmkb")
+  FIT_N_ROUNDS <- 1
+  FIT_MAXFEVAL <- 20
+  SD_FLOOR_N_ROUNDS <- 1
+
+  # x(t) uncertainty, sensitivity, projected IPD
+  XT_N_REPS <- 20
+  SENS_N_SIMS <- 5
+  IPD_N_REPS <- 20
+
+  # diagnostics
+  LANDSCAPE_N_SCREEN <- 50
+  PROFILE_N_GRID <- 5
+
+  # vaccine design: PCV7 + 2 serotypes, so the exhaustive search is choose(candidates, 2)
+  VD_TARGET_SIZE <- 9
+  VD_RANK_N_SAMPLE <- 50
+}
