@@ -144,6 +144,7 @@ VACCINE_COLOURS <- c(
   "Exhaustive" = "#084594"
 )
 
+# for fig 4
 VAX_STRATEGY_COLOURS <- c(
   "PCV13"      = "#315A78",
   "Greedy"     = "#39804A",
@@ -151,6 +152,8 @@ VAX_STRATEGY_COLOURS <- c(
 )
 
 VAX_COMPOSITION_TOP_N <- 20L
+
+VAX_COMPOSITION_YEAR <- 5L
 
 
 # Vaccine design

@@ -160,16 +160,23 @@ targets_vax_proj_ipd <- list(
 
   # Combined carriage and IPD composition plot --------------------------
 
-  tar_target(
-    vaccine_carriage_ipd_dotplot,
-    plot_vaccine_carriage_ipd(
-      carriage_data = vaccine_carriage_composition,
-      ipd_data = vaccine_ipd_composition,
-      invasiveness_lookup = invasiveness_lookup,
-      vaccine_colours = VAX_STRATEGY_COLOURS,
-      top_n = VAX_COMPOSITION_TOP_N
+ tar_target(
+  vaccine_carriage_ipd_dotplot,
+  plot_vaccine_carriage_ipd(
+    carriage_data = vaccine_carriage_yearly %>%
+      dplyr::filter(year == VAX_COMPOSITION_YEAR),
+
+    ipd_data = vaccine_ipd_yearly %>%
+      dplyr::filter(year == VAX_COMPOSITION_YEAR),
+
+    invasiveness_lookup = invasiveness_lookup,
+    vaccine_colours = VAX_STRATEGY_COLOURS,
+    top_n = VAX_COMPOSITION_TOP_N
+  ) +
+    ggplot2::labs(
+      x = "Projected composition in year 5 post-vaccination (%)"
     )
-  ),
+),
 
   # Save combined plot as Figure 4 --------------------------------------
 
