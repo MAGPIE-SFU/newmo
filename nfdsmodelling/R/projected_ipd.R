@@ -697,10 +697,61 @@ evaluate_vaccine_ipd <- function(
     ))
   )
 
-  # 9. Return outputs ---------------------------------------------------
+    # 9. Annual carriage summary ------------------------------------------
+
+  carriage_yearly_summary <- carriage_serotype %>%
+    dplyr::group_by(year) %>%
+    dplyr::mutate(
+      frac = carriage / sum(carriage)
+    ) %>%
+    dplyr::ungroup() %>%
+    dplyr::mutate(
+      vaccine_type = dplyr::if_else(
+        serotype %in% vaccine,
+        "VT",
+        "NVT"
+      )
+    ) %>%
+    dplyr::arrange(year, dplyr::desc(frac))
+
+  # 10. Cumulative carriage summary -------------------------------------
+
+  carriage_cumulative_summary <- carriage_serotype %>%
+    dplyr::group_by(serotype) %>%
+    dplyr::summarise(
+      carriage_mean = sum(carriage),
+      .groups = "drop"
+    ) %>%
+    dplyr::mutate(
+      frac = carriage_mean / sum(carriage_mean),
+      vaccine_type = dplyr::if_else(
+        serotype %in% vaccine,
+        "VT",
+        "NVT"
+      )
+    ) %>%
+    dplyr::arrange(dplyr::desc(frac))
+
+  # 11. Validate carriage compositions ----------------------------------
+
+  carriage_yearly_check <- carriage_yearly_summary %>%
+    dplyr::group_by(year) %>%
+    dplyr::summarise(
+      total = sum(frac),
+      .groups = "drop"
+    )
+
+  stopifnot(
+    all(abs(carriage_yearly_check$total - 1) < 1e-8),
+    abs(sum(carriage_cumulative_summary$frac) - 1) < 1e-8
+  )
+
+  # 12. Return outputs --------------------------------------------------
 
   list(
     cumulative = ipd_cumulative_summary,
-    yearly = ipd_yearly_summary
+    yearly = ipd_yearly_summary,
+    carriage_cumulative = carriage_cumulative_summary,
+    carriage_yearly = carriage_yearly_summary
   )
 }

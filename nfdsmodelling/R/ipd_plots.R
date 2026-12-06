@@ -297,3 +297,373 @@ plot_vaccine_total_ipd <- function(
       )
     )
 }
+
+
+plot_vaccine_carriage_dotplot <- function(
+    vaccine_carriage_composition,
+    invasiveness_lookup,
+    vaccine_colours,
+    top_n = 20
+) {
+
+  plot_data <- vaccine_carriage_composition %>%
+    dplyr::mutate(
+      ipd_mean = carriage_mean,
+      frac_sd = 0,
+      frac_lower = frac,
+      frac_upper = frac
+    )
+
+  plot_vaccine_ipd_dotplot(
+    plot_data,
+    invasiveness_lookup,
+    vaccine_colours = vaccine_colours,
+    top_n = top_n
+  ) +
+    ggplot2::labs(
+      x = "Projected carriage composition (%)",
+      y = "Serotype",
+      title = NULL,
+      subtitle = NULL
+    )
+}
+
+plot_vaccine_carriage_ipd <- function(
+    carriage_data,
+    ipd_data,
+    invasiveness_lookup,
+    vaccine_colours = VAX_STRATEGY_COLOURS,
+    top_n = 20L,
+    bar_alpha = 0.32,
+    bar_width = 0.24,
+    dodge_width = 0.27
+) {
+
+  # 1. Vaccine strategy ordering ----------------------------------------
+
+  vaccine_levels <- c(
+    "PCV13",
+    "Greedy",
+    "Exhaustive"
+  )
+
+  stopifnot(
+    all(vaccine_levels %in% names(vaccine_colours))
+  )
+
+standardize_vaccine <- function(x) {
+
+  x <- tolower(as.character(x))
+
+  x <- dplyr::recode(
+    x,
+    "pcv13"           = "PCV13",
+    "greedy"          = "Greedy",
+    "best_greedy"     = "Greedy",
+    "exhaustive"      = "Exhaustive",
+    "best_exhaustive" = "Exhaustive",
+    .default = NA_character_
+  )
+
+  factor(
+    x,
+    levels = c("PCV13", "Greedy", "Exhaustive")
+  )
+}
+
+  # 2. Prepare carriage and IPD data ------------------------------------
+
+  carriage <- carriage_data %>%
+    dplyr::transmute(
+      vaccine = standardize_vaccine(vaccine),
+      serotype = as.character(serotype),
+      carriage_frac = frac
+    )
+
+  ipd <- ipd_data %>%
+    dplyr::transmute(
+      vaccine = standardize_vaccine(vaccine),
+      serotype = as.character(serotype),
+      ipd_frac = frac,
+      ipd_lower = frac_lower,
+      ipd_upper = frac_upper
+    )
+
+  # 3. Join carriage and IPD compositions -------------------------------
+
+  plot_data <- carriage %>%
+    dplyr::full_join(
+      ipd,
+      by = c("vaccine", "serotype"),
+      relationship = "one-to-one"
+    )
+
+  stopifnot(
+    all(is.finite(plot_data$carriage_frac)),
+    all(is.finite(plot_data$ipd_frac)),
+    all(is.finite(plot_data$ipd_lower)),
+    all(is.finite(plot_data$ipd_upper))
+  )
+
+  # 4. Select the most abundant carriage serotypes ----------------------
+
+  top_carriage <- plot_data %>%
+    dplyr::group_by(serotype) %>%
+    dplyr::summarise(
+      abundance = mean(carriage_frac),
+      .groups = "drop"
+    ) %>%
+    dplyr::arrange(
+      dplyr::desc(abundance),
+      serotype
+    ) %>%
+    dplyr::slice_head(n = top_n) %>%
+    dplyr::pull(serotype)
+
+  # 5. Select the most abundant IPD serotypes ---------------------------
+
+  top_ipd <- plot_data %>%
+    dplyr::group_by(serotype) %>%
+    dplyr::summarise(
+      abundance = mean(ipd_frac),
+      .groups = "drop"
+    ) %>%
+    dplyr::arrange(
+      dplyr::desc(abundance),
+      serotype
+    ) %>%
+    dplyr::slice_head(n = top_n) %>%
+    dplyr::pull(serotype)
+
+  # Union of the two sets
+  selected_serotypes <- union(
+    top_carriage,
+    top_ipd
+  )
+
+  plot_data <- plot_data %>%
+    dplyr::filter(
+      serotype %in% selected_serotypes
+    )
+
+  # 6. Order serotypes by child invasiveness ----------------------------
+
+  invasiveness <- invasiveness_lookup %>%
+    dplyr::transmute(
+      serotype = as.character(serotype),
+      invasiveness = v_child
+    ) %>%
+    dplyr::distinct()
+
+  plot_data <- plot_data %>%
+    dplyr::left_join(
+      invasiveness,
+      by = "serotype",
+      relationship = "many-to-one"
+    )
+
+  serotype_order <- plot_data %>%
+    dplyr::distinct(serotype, invasiveness) %>%
+    dplyr::arrange(
+      dplyr::desc(invasiveness),
+      serotype
+    ) %>%
+    dplyr::pull(serotype)
+
+  # Reverse because ggplot's y-axis starts at the bottom
+  serotype_levels <- rev(serotype_order)
+
+  # 7. Calculate exact plotting positions -------------------------------
+
+  vaccine_offsets <- c(
+    "PCV13"      =  dodge_width,
+    "Greedy"     =  0,
+    "Exhaustive" = -dodge_width
+  )
+
+  plot_data <- plot_data %>%
+    dplyr::mutate(
+      serotype = factor(
+        serotype,
+        levels = serotype_levels
+      ),
+
+      y_base = as.numeric(serotype),
+
+      y_position = y_base +
+        unname(vaccine_offsets[as.character(vaccine)]),
+
+      ymin = y_position - bar_width / 2,
+      ymax = y_position + bar_width / 2
+    )
+
+  # 8. Construct combined plot ------------------------------------------
+
+  p <- ggplot2::ggplot(plot_data) +
+
+    # Carriage bars
+    ggplot2::geom_rect(
+      ggplot2::aes(
+        xmin = 0,
+        xmax = carriage_frac,
+        ymin = ymin,
+        ymax = ymax,
+        fill = vaccine,
+        alpha = "Carriage"
+      ),
+      colour = NA,
+      show.legend = c(fill = FALSE)
+    ) +
+
+    # IPD uncertainty intervals
+    ggplot2::geom_errorbar(
+      ggplot2::aes(
+        y = y_position,
+        xmin = ipd_lower,
+        xmax = ipd_upper,
+        colour = vaccine,
+        alpha = "IPD (95% interval)"
+      ),
+      orientation = "y",
+      width = 0.12,
+      linewidth = 0.65,
+      show.legend = c(colour = FALSE)
+    ) +
+
+    # IPD point estimates
+    ggplot2::geom_point(
+      ggplot2::aes(
+        x = ipd_frac,
+        y = y_position,
+        colour = vaccine,
+        alpha = "IPD (95% interval)"
+      ),
+      size = 2.4
+    ) +
+
+    # Vaccine strategy colours
+    ggplot2::scale_fill_manual(
+      values = vaccine_colours,
+      breaks = vaccine_levels,
+      guide = "none"
+    ) +
+
+    ggplot2::scale_colour_manual(
+      values = vaccine_colours,
+      breaks = vaccine_levels,
+      name = "Vaccine strategy"
+    ) +
+
+    # Encoding legend
+    ggplot2::scale_alpha_manual(
+      name = "Composition",
+      values = c(
+        "Carriage" = bar_alpha,
+        "IPD (95% interval)" = 1
+      ),
+      breaks = c(
+        "Carriage",
+        "IPD (95% interval)"
+      )
+    ) +
+
+    # Percentage x-axis
+    ggplot2::scale_x_continuous(
+      labels = scales::label_percent(accuracy = 1),
+      limits = c(0, NA),
+      expand = ggplot2::expansion(
+        mult = c(0, 0.05)
+      )
+    ) +
+
+    # Serotype y-axis
+    ggplot2::scale_y_continuous(
+      breaks = seq_along(serotype_levels),
+      labels = serotype_levels,
+      limits = c(
+        0.5,
+        length(serotype_levels) + 0.5
+      ),
+      expand = ggplot2::expansion(mult = 0)
+    ) +
+
+    ggplot2::labs(
+      x = "Projected composition (%)",
+      y = "Serotype",
+      title = NULL,
+      subtitle = NULL
+    ) +
+
+    ggplot2::guides(
+      colour = ggplot2::guide_legend(
+        order = 1,
+        override.aes = list(
+          alpha = 1,
+          size = 3
+        )
+      ),
+
+      alpha = ggplot2::guide_legend(
+        order = 2,
+        override.aes = list(
+          colour = "grey25",
+          fill = "grey50"
+        )
+      )
+    ) +
+
+    # Publication theme
+    ggplot2::theme_bw(base_size = 12) +
+
+    ggplot2::theme(
+      panel.grid.major.y = ggplot2::element_blank(),
+      panel.grid.minor = ggplot2::element_blank(),
+
+      panel.grid.major.x = ggplot2::element_line(
+        colour = "grey90",
+        linewidth = 0.4
+      ),
+
+      panel.border = ggplot2::element_rect(
+        colour = "black",
+        fill = NA,
+        linewidth = 0.7
+      ),
+
+      axis.text.y = ggplot2::element_text(
+        colour = "black",
+        size = 11
+      ),
+
+      axis.text.x = ggplot2::element_text(
+        colour = "black",
+        size = 11
+      ),
+
+      axis.title = ggplot2::element_text(
+        size = 12
+      ),
+
+      legend.position = "bottom",
+      legend.box = "horizontal",
+      legend.direction = "vertical",
+
+      legend.title = ggplot2::element_text(
+        face = "bold",
+        size = 11
+      ),
+
+      legend.text = ggplot2::element_text(
+        size = 10
+      ),
+
+      legend.spacing.x = grid::unit(0.5, "cm"),
+      legend.box.spacing = grid::unit(0.4, "cm"),
+
+      plot.margin = ggplot2::margin(
+        10, 15, 10, 10
+      )
+    )
+
+  return(p)
+}

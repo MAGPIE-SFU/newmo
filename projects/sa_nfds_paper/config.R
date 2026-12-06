@@ -144,6 +144,15 @@ VACCINE_COLOURS <- c(
   "Exhaustive" = "#084594"
 )
 
+VAX_STRATEGY_COLOURS <- c(
+  "PCV13"      = "#315A78",
+  "Greedy"     = "#39804A",
+  "Exhaustive" = "#C56820"
+)
+
+VAX_COMPOSITION_TOP_N <- 20L
+
+
 # Vaccine design
 VD_CANDIDATE_VACCINES <- c(
   "PCV7",

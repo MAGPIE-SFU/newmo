@@ -5,7 +5,9 @@ vd_eval_data_dir <- file.path(
 )
 
 targets_vax_proj_ipd <- list(
-  # Select vaccine compositions
+
+  # Select vaccine compositions -----------------------------------------
+
   tar_target(
     selected_vaccines,
     select_best_vaccines(
@@ -16,7 +18,8 @@ targets_vax_proj_ipd <- list(
     iteration = "list"
   ),
 
-  # Evaluate each vaccine
+  # Evaluate each vaccine ------------------------------------------------
+
   tar_target(
     selected_vaccine_results,
     evaluate_vaccine_ipd(
@@ -35,31 +38,72 @@ targets_vax_proj_ipd <- list(
     iteration = "list"
   ),
 
-  # Combine cumulative IPD results
+  # Combine cumulative IPD results --------------------------------------
+
   tar_target(
     vaccine_ipd_composition,
     dplyr::bind_rows(
       setNames(
-        purrr::map(selected_vaccine_results, "cumulative"),
+        purrr::map(
+          selected_vaccine_results,
+          "cumulative"
+        ),
         names(selected_vaccines)
       ),
       .id = "vaccine"
     )
   ),
 
-  # Combine annual IPD results
+  # Combine annual IPD results ------------------------------------------
+
   tar_target(
     vaccine_ipd_yearly,
     dplyr::bind_rows(
       setNames(
-        purrr::map(selected_vaccine_results, "yearly"),
+        purrr::map(
+          selected_vaccine_results,
+          "yearly"
+        ),
         names(selected_vaccines)
       ),
       .id = "vaccine"
     )
   ),
 
-  # Save cumulative IPD results
+  # Combine cumulative carriage results ---------------------------------
+
+  tar_target(
+    vaccine_carriage_composition,
+    dplyr::bind_rows(
+      setNames(
+        purrr::map(
+          selected_vaccine_results,
+          "carriage_cumulative"
+        ),
+        names(selected_vaccines)
+      ),
+      .id = "vaccine"
+    )
+  ),
+
+  # Combine annual carriage results ------------------------------------
+
+  tar_target(
+    vaccine_carriage_yearly,
+    dplyr::bind_rows(
+      setNames(
+        purrr::map(
+          selected_vaccine_results,
+          "carriage_yearly"
+        ),
+        names(selected_vaccines)
+      ),
+      .id = "vaccine"
+    )
+  ),
+
+  # Save cumulative IPD results -----------------------------------------
+
   tar_target(
     vaccine_ipd_composition_rds,
     write_rds_output(
@@ -72,7 +116,8 @@ targets_vax_proj_ipd <- list(
     format = "file"
   ),
 
-  # Save annual IPD results
+  # Save annual IPD results ---------------------------------------------
+
   tar_target(
     vaccine_ipd_yearly_rds,
     write_rds_output(
@@ -85,34 +130,71 @@ targets_vax_proj_ipd <- list(
     format = "file"
   ),
 
-  # Plot projected cumulative IPD composition
+  # Save cumulative carriage results ------------------------------------
+
   tar_target(
-    vaccine_ipd_dotplot,
-    plot_vaccine_ipd_dotplot(
-      vaccine_ipd_composition,
-      invasiveness_lookup,
-      vaccine_colours = VACCINE_COLOURS,
-      top_n = IPD_DOT_TOP_N
+    vaccine_carriage_composition_rds,
+    write_rds_output(
+      vaccine_carriage_composition,
+      file.path(
+        vd_eval_data_dir,
+        "best_vax_proj_carriage.rds"
+      )
+    ),
+    format = "file"
+  ),
+
+  # Save annual carriage results ----------------------------------------
+
+  tar_target(
+    vaccine_carriage_yearly_rds,
+    write_rds_output(
+      vaccine_carriage_yearly,
+      file.path(
+        vd_eval_data_dir,
+        "best_vax_proj_carriage_yearly.rds"
+      )
+    ),
+    format = "file"
+  ),
+
+  # Combined carriage and IPD composition plot --------------------------
+
+  tar_target(
+    vaccine_carriage_ipd_dotplot,
+    plot_vaccine_carriage_ipd(
+      carriage_data = vaccine_carriage_composition,
+      ipd_data = vaccine_ipd_composition,
+      invasiveness_lookup = invasiveness_lookup,
+      vaccine_colours = VAX_STRATEGY_COLOURS,
+      top_n = VAX_COMPOSITION_TOP_N
     )
   ),
 
-  # Save dot plot
+  # Save combined plot as Figure 4 --------------------------------------
+
   tar_target(
-    vaccine_ipd_dotplot_pdf,
+    vaccine_carriage_ipd_dotplot_pdf,
     save_plot_output(
-      vaccine_ipd_dotplot,
+      vaccine_carriage_ipd_dotplot,
       file.path(
         results_dir,
         "paper_plots",
         "figure-4.pdf"
       ),
-      width = 12,
-      height = 11
+      width = 11,
+      height = max(
+        10,
+        2 + 0.40 * dplyr::n_distinct(
+          vaccine_carriage_ipd_dotplot$data$serotype
+        )
+      )
     ),
     format = "file"
   ),
 
-  # Plot annual total IPD and serotype-specific contributions
+  # Plot annual total IPD and serotype contributions --------------------
+
   tar_target(
     vaccine_total_ipd_plot,
     plot_vaccine_total_ipd(
@@ -122,7 +204,8 @@ targets_vax_proj_ipd <- list(
     )
   ),
 
-  # Save stacked-area plot
+  # Save stacked-area IPD plot ------------------------------------------
+
   tar_target(
     vaccine_total_ipd_pdf,
     save_plot_output(
