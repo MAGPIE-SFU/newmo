@@ -146,8 +146,8 @@ VACCINE_COLOURS <- c(
 
 # for fig 4
 VAX_STRATEGY_COLOURS <- c(
-  "PCV13"      = "#315A78",
-  "Greedy"     = "#39804A",
+  "PCV13" = "#315A78",
+  "Greedy" = "#39804A",
   "Exhaustive" = "#C56820"
 )
 
@@ -187,6 +187,8 @@ HEATMAP_METHOD_LABELS <- c(
   ipdfrac = "Top IPD contributors",
   mostinvasive = "Most invasive"
 )
+# Additional exhaustive search heatmap for supplement
+SUPP_HEATMAP_N_EXHAUSTIVE <- 50
 
 TABLE_VD_N_TOP <- 10 # best exhaustive vaccines in the vaccine design table
 

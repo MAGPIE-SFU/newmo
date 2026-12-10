@@ -153,7 +153,10 @@ plot_vaccine_heatmap <- function(
   )
 
   method_lines <- data.frame(
-    group = factor("Candidate", levels = c("Licensed", "Candidate")),
+    group = factor(
+      rep("Candidate", length(method_changes)),
+      levels = c("Licensed", "Candidate")
+    ),
     y = n_candidates - method_changes + 0.5
   )
 

@@ -205,5 +205,68 @@ targets_vaccine_design <- list(
       height = max(sapply(vaccine_heatmap_fit, `[[`, "height"))
     ),
     format = "file"
+  ),
+  # Supplement: the best exhaustive vaccines and the licensed PCVs only
+  # Licensed PCVs scored under the best fit of every seed (overall best included)
+  tar_target(
+    licensed_vaccine_ipd_all,
+    sapply(HEATMAP_VACCINES, function(v) {
+      score_vaccine(
+        vd_modelpars_all[[vd_fits$key]],
+        VACCINE_TYPES[[v]],
+        samodel,
+        invasiveness_lookup,
+        group_lookup,
+        years = VD_SCORE_YEARS
+      )
+    }),
+    pattern = map(vd_fits),
+    iteration = "list"
+  ),
+
+  # Supplement: best exhaustive vaccines + licensed PCVs, one page per seed
+  tar_target(
+    vaccine_heatmap_exhaustive_fit,
+    {
+      h <- plot_vaccine_heatmap(
+        VACCINE_TYPES[HEATMAP_VACCINES],
+        licensed_vaccine_ipd_all,
+        designed_vaccines_all |>
+          dplyr::filter(fit == vd_fits$key, method == "exhaustive") |>
+          dplyr::select(-fit),
+        setdiff(samodel$st, VD_EXCLUDE_SEROTYPES),
+        n_exhaustive = SUPP_HEATMAP_N_EXHAUSTIVE,
+        method_labels = HEATMAP_METHOD_LABELS
+      )
+      is_best <- vd_fits$key == fit_selection$overall_best$key
+      h$plot <- h$plot +
+        patchwork::plot_annotation(
+          title = paste0(
+            "Seed ",
+            vd_fits$seed,
+            ": fit ",
+            vd_fits$key,
+            if (is_best) " (overall best)" else ""
+          )
+        )
+      h
+    },
+    pattern = map(vd_fits, licensed_vaccine_ipd_all),
+    iteration = "list"
+  ),
+  tar_target(
+    vaccine_heatmap_exhaustive_per_fit_pdf,
+    save_plots_pdf(
+      lapply(vaccine_heatmap_exhaustive_fit, `[[`, "plot"),
+      file.path(
+        results_dir,
+        "paper_plots",
+        "supplement",
+        "figure-3b_exhaustive_top_per_seed.pdf"
+      ),
+      width = max(sapply(vaccine_heatmap_exhaustive_fit, `[[`, "width")),
+      height = max(sapply(vaccine_heatmap_exhaustive_fit, `[[`, "height"))
+    ),
+    format = "file"
   )
 )
