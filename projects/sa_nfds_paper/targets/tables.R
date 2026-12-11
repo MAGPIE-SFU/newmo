@@ -57,7 +57,7 @@ targets_tex_tables <- list(
       table_no_nfds(no_nfds_comparison),
       file.path(tables_dir, "no_nfds.tex"),
       caption = paste(
-        "Best fits with and without NFDS ($\\sigma = 0$) for each",
+        "Best fits with and without NFDS ($\\eta = 0$) for each",
         "loss function. Ratio: loss without NFDS divided by loss",
         "with NFDS."
       ),

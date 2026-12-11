@@ -260,8 +260,8 @@ targets_vaccine_design <- list(
       lapply(vaccine_heatmap_exhaustive_fit, `[[`, "plot"),
       file.path(
         results_dir,
-        "paper_plots",
-        "supplement",
+        "plots",
+        "vaccine_design",
         "figure-3b_exhaustive_top_per_seed.pdf"
       ),
       width = max(sapply(vaccine_heatmap_exhaustive_fit, `[[`, "width")),

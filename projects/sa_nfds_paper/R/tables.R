@@ -83,7 +83,7 @@ write_latex_table <- function(
 # Reads the bounds, start ranges, sampling scales and fixed values from the
 # package, so the table always matches what the fits actually used.
 write_fit_bounds_table <- function(out_file) {
-  par_tex <- c(v1 = "$v_1$", sigma = "$\\sigma$", portion = "$p$")
+  par_tex <- c(v1 = "$v$", sigma = "$\\eta$", portion = "$\\rho$")
   rng <- function(lo, hi) sprintf("$[%s,\\, %s]$", tex_num(lo), tex_num(hi))
 
   rows <- vapply(

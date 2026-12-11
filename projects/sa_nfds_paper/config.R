@@ -180,7 +180,7 @@ VD_RANK_VALENCIES <- NULL # e.g. 15 to rank only 15-valent vaccines; NULL = all
 
 # Vaccine heatmap
 HEATMAP_VACCINES <- VD_CANDIDATE_VACCINES
-HEATMAP_N_EXHAUSTIVE <- 6 # exhaustive vaccines to show, lowest IPD first
+HEATMAP_N_EXHAUSTIVE <- 25 # exhaustive vaccines to show, lowest IPD first
 HEATMAP_METHOD_LABELS <- c(
   greedy = "Greedy",
   exhaustive = "Exhaustive",
@@ -188,6 +188,7 @@ HEATMAP_METHOD_LABELS <- c(
   mostinvasive = "Most invasive"
 )
 # Additional exhaustive search heatmap for supplement
+# We decided to not use this and instead have top 25 in figure 3
 SUPP_HEATMAP_N_EXHAUSTIVE <- 50
 
 TABLE_VD_N_TOP <- 10 # best exhaustive vaccines in the vaccine design table
