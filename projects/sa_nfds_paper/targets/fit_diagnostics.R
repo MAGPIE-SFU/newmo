@@ -169,5 +169,98 @@ targets_fit_diagnostics <- list(
       height = 10
     ),
     format = "file"
+  ),
+  # figure: overall best fit against the best weighted-SSE fit
+  tar_target(
+    sim_best_wsse,
+    {
+      p <- fit_selection$all_best |>
+        dplyr::filter(loss == "weighted_SSE") |>
+        dplyr::slice_min(fitted, n = 1, with_ties = FALSE)
+      run_model(
+        list(v1 = p$v1, sigma = p$sigma, portion = p$portion),
+        FIT_USE_SWITCH,
+        samodel,
+        NYEARS,
+        T_SWITCH
+      )
+    }
+  ),
+  tar_target(
+    best_vs_wsse_figs,
+    fit_figure_set(
+      c(
+        setNames(sim_overall_best, "Overall best"),
+        setNames(list(sim_best_wsse), "Best weighted SSE")
+      ),
+      samodel,
+      xt_grouped_uncertainty,
+      "Overall best fit vs best weighted SSE fit",
+      NO_NFDS_FIG_SETTINGS
+    )
+  ),
+  tar_target(
+    fig_best_vs_wsse_groups_pdf,
+    {
+      k_best <- fit_selection$overall_best$key
+      k_wsse <- fit_selection$all_best |>
+        dplyr::filter(loss == "weighted_SSE") |>
+        dplyr::slice_min(fitted, n = 1, with_ties = FALSE) |>
+        dplyr::pull(key)
+      p <- top_group_plot(
+        FIG_SETTINGS$vax_start,
+        FIG_SETTINGS$prevax_years,
+        NO_NFDS_FIG_SETTINGS$n_groups,
+        samodel,
+        xt_grouped_uncertainty,
+        sims_all_best[c(k_best, k_wsse)],
+        drop_vt = FALSE,
+        vaccine = FIG_SETTINGS$vaccine
+      )
+      for (k in c(k_wsse)) {
+        p <- add_sensitivity_ribbon(
+          p,
+          sensitivity,
+          k,
+          vax_start = FIG_SETTINGS$vax_start,
+          qtile = SENS_QTILE,
+          fill = "#D95F02"
+        )
+      }
+      p <- p +
+        ggplot2::labs(
+          subtitle = paste0(
+            "Overall best (",
+            k_best,
+            ") vs best weighted SSE (",
+            k_wsse,
+            "), ",
+            SENS_QTILE * 100,
+            "% sensitivity bands"
+          )
+        )
+      save_plot_output(
+        p,
+        file.path(
+          results_dir,
+          "paper_plots",
+          "supplement",
+          "fit_figures_best_vs_wsse_groups.pdf"
+        ),
+        width = 14,
+        height = 30
+      )
+    },
+    format = "file"
+  ),
+  tar_target(
+    fig_best_vs_wsse_pdf,
+    save_plots_pdf(
+      best_vs_wsse_figs[-1],
+      file.path(results_dir, "plots", "fits", "fit_figures_best_vs_wsse.pdf"),
+      width = 14,
+      height = 10
+    ),
+    format = "file"
   )
 )
