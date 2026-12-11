@@ -96,5 +96,30 @@ targets_fits <- list(
       height = 10
     ),
     format = "file"
+  ),
+  tar_target(
+    fig_overall_best_gpscs_pdf,
+    save_plot_output(
+      top_gpsc_plot(
+        FIG_SETTINGS$vax_start,
+        FIG_SETTINGS$prevax_years,
+        FIG_SETTINGS$n_gpsc,
+        samodel,
+        xt_grouped_uncertainty,
+        setNames(sim_overall_best, "Overall best"),
+        drop_vt = FALSE,
+        vaccine = FIG_SETTINGS$vaccine
+      ) +
+        ggplot2::labs(title = NULL, subtitle = NULL, caption = NULL),
+      file.path(
+        results_dir,
+        "paper_plots",
+        "supplement",
+        "overall_best_fit_gpscs.pdf"
+      ),
+      width = 14,
+      height = 10
+    ),
+    format = "file"
   )
 )

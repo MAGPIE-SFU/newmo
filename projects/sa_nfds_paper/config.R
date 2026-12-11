@@ -114,6 +114,7 @@ FIG_SETTINGS <- list(
   prevax_years = 2000:2009,
   n_groups = 36,
   n_serotypes = 65,
+  n_gpsc = 30, # number taken from the paper, added 4 to fill the plot grid.
   vaccine = nfdsmodelling::VACCINE_TYPES[["PCV13"]] # this is used for coloring of the ST-SC group labels
 )
 

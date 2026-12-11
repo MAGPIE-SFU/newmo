@@ -7,8 +7,10 @@
 agg <- function(df, by, xt, vaccine) {
   ginfo <- xt |>
     distinct(group, serotype) |>
-    mutate(vt = if_else(serotype %in% vaccine, "VT", "NVT"))
-
+    mutate(
+      vt = if_else(serotype %in% vaccine, "VT", "NVT"),
+      gpsc = sub(".*_", "", group)
+    )
   df |>
     left_join(ginfo, by = "group") |>
     group_by(across(all_of(c(by, intersect(c("year", "sim"), names(df)))))) |>
@@ -331,4 +333,72 @@ top_sero_plot <- function(
       )
     ) +
     ggtitle(paste("The", n_serotypes, "most common serotypes"))
+}
+
+
+#' Plot the most common GPSCs, model and data together
+#'
+#' GPSC is taken from the group name (`<serotype>_<GPSC>`); all `other`
+#' buckets are summed into one `other` GPSC.
+#'
+#' @inheritParams top_sero_plot
+#' @param n_gpscs Number of top GPSCs to show.
+#' @param drop_vt Drop vaccine-type groups before summing (data and model).
+#' @return A ggplot.
+#' @importFrom dplyr filter group_by summarise slice_max pull mutate select
+#' @importFrom tibble tibble
+#' @importFrom ggplot2 ggplot ggtitle
+#' @export
+top_gpsc_plot <- function(
+  vax_start = 2009,
+  prevax_years = 2000:2009,
+  n_gpscs = 12,
+  samodel,
+  xt,
+  sims,
+  drop_vt = TRUE,
+  palette = "Dark2",
+  vaccine
+) {
+  sim_long <- stack_sims(sims, samodel, vax_start)
+  data_long <- xt |> select(group, year, frac, frac_sd)
+  x0_df <- tibble(
+    group = rownames(samodel$G),
+    frac = as.numeric(samodel$x0) / sum(samodel$x0)
+  )
+
+  if (drop_vt) {
+    vt_groups <- xt |> filter(serotype %in% vaccine) |> pull(group) |> unique()
+    data_long <- data_long |> filter(!group %in% vt_groups)
+    sim_long <- sim_long |> filter(!group %in% vt_groups)
+    x0_df <- x0_df |> filter(!group %in% vt_groups)
+  }
+
+  d_g <- agg(data_long, "gpsc", xt, vaccine)
+  top_g <- d_g |>
+    group_by(gpsc) |>
+    summarise(m = mean(frac)) |>
+    slice_max(m, n = n_gpscs) |>
+    pull(gpsc)
+
+  # numeric order, "other" last
+  g_levels <- top_g[order(suppressWarnings(as.numeric(top_g)), top_g)]
+
+  fac <- function(df) {
+    df |>
+      filter(gpsc %in% top_g) |>
+      mutate(gpsc = factor(gpsc, levels = g_levels))
+  }
+
+  ggplot() +
+    compare_layers(
+      fac(d_g),
+      fac(agg(sim_long, "gpsc", xt, vaccine)),
+      fac(agg(x0_df, "gpsc", xt, vaccine)),
+      vax_start = vax_start,
+      prevax_years = prevax_years,
+      palette = palette
+    ) +
+    ggh4x::facet_wrap2(~gpsc, scales = "free_y") +
+    ggtitle(paste("The", n_gpscs, "most common GPSCs"))
 }
